@@ -1,0 +1,149 @@
+
+USE garden_management_system;
+
+-- 1. Find plants by common or scientific name.
+SELECT plant_ID, latin_name, colloquial_name
+FROM PLANT
+WHERE LOWER(latin_name) LIKE '%tomato%'
+   OR LOWER(colloquial_name) LIKE '%tomato%'
+ORDER BY colloquial_name;
+
+-- 2. Find plants suitable for given growing conditions.
+-- sunlight is stored as text, not a number.
+SELECT plant_ID, colloquial_name, elevation, precipitation, sunlight
+FROM PLANT
+WHERE LOWER(sunlight) = 'full sun'
+  AND precipitation >= 700
+ORDER BY precipitation DESC;
+
+-- 3. Find plants in a given category.
+SELECT p.plant_ID, p.latin_name, p.colloquial_name, pc.category
+FROM PLANT AS p
+JOIN PLANT_CATEGORY AS pc ON p.plant_ID = pc.p_ID
+WHERE LOWER(pc.category) = 'vegetable'
+ORDER BY p.colloquial_name;
+
+-- 4. Find plants that grow in a particular season.
+SELECT p.plant_ID, p.colloquial_name, psg.seasons_growing
+FROM PLANT AS p
+JOIN PLANT_SEASONS_GROWING AS psg ON p.plant_ID = psg.p_ID
+WHERE LOWER(psg.seasons_growing) = 'summer'
+ORDER BY p.colloquial_name;
+
+-- 5. Find garden plots active in a given season.
+SELECT gp.garden_plot_id, p.colloquial_name,
+       gpas.active_season, gp.minimum_gardeners_needed
+FROM GARDEN_PLOT AS gp
+JOIN PLANT AS p ON gp.p_ID = p.plant_ID
+JOIN GARDEN_PLOT_ACTIVE_SEASON AS gpas
+  ON gp.garden_plot_id = gpas.garden_plot_id
+WHERE LOWER(gpas.active_season) = 'summer'
+ORDER BY gp.garden_plot_id;
+
+-- 6. List gardeners assigned to a specific plot.
+SELECT gp.garden_plot_id, g.employee_id,
+       g.first_name, g.last_name, g.schedule
+FROM GARDEN_PLOT AS gp
+JOIN WORK_SCHEDULED AS ws
+  ON gp.garden_plot_id = ws.garden_plot_id
+JOIN GARDENER AS g ON ws.employee_id = g.employee_id
+WHERE gp.garden_plot_id = 1
+ORDER BY g.last_name, g.first_name;
+
+-- 7. Find plots with fewer gardeners than required.
+SELECT gp.garden_plot_id, p.colloquial_name,
+       gp.minimum_gardeners_needed,
+       COUNT(ws.employee_id) AS assignedGardeners,
+       gp.minimum_gardeners_needed -
+       COUNT(ws.employee_id) AS gardenersNeeded
+FROM GARDEN_PLOT AS gp
+JOIN PLANT AS p ON gp.p_ID = p.plant_ID
+LEFT JOIN WORK_SCHEDULED AS ws
+  ON gp.garden_plot_id = ws.garden_plot_id
+GROUP BY gp.garden_plot_id, p.colloquial_name,
+         gp.minimum_gardeners_needed
+HAVING COUNT(ws.employee_id) < gp.minimum_gardeners_needed
+ORDER BY gardenersNeeded DESC, gp.garden_plot_id;
+
+-- 8. Search gardeners by first or last name.
+SELECT employee_id, first_name, last_name, schedule
+FROM GARDENER
+WHERE LOWER(first_name) LIKE '%maria%'
+   OR LOWER(last_name) LIKE '%maria%'
+ORDER BY last_name, first_name;
+
+-- 9. Find gardeners responsible for a particular plant.
+SELECT p.plant_ID, p.colloquial_name,
+       g.employee_id, g.first_name, g.last_name
+FROM PLANT AS p
+JOIN CARETAKER AS c ON p.plant_ID = c.p_ID
+JOIN GARDENER AS g ON c.employee_id = g.employee_id
+WHERE LOWER(p.colloquial_name) LIKE '%tomato%'
+ORDER BY g.last_name, g.first_name;
+
+-- 10. Find watering requirements for a plant.
+SELECT p.plant_ID, p.colloquial_name,
+       wa.watering_frequency, wawa.water_amount
+FROM PLANT AS p
+JOIN WATER_ALLOTMENT AS wa ON p.plant_ID = wa.p_ID
+LEFT JOIN WATER_ALLOTMENT_WATER_AMOUNT AS wawa
+  ON wa.watering_frequency = wawa.watering_frequency
+WHERE LOWER(p.colloquial_name) LIKE '%tomato%'
+ORDER BY wa.watering_frequency;
+
+-- 11. Find stalls where a named plant is listed for sale.
+SELECT ms.stall_id, ms.stall_number, ms.vendor_name,
+       ms.city, ms.state, p.plant_ID, p.colloquial_name
+FROM MARKET_STALLS AS ms
+JOIN LISTING AS l ON ms.stall_id = l.stall_id
+JOIN PLANT AS p ON l.p_ID = p.plant_ID
+WHERE LOWER(p.colloquial_name) LIKE '%tomato%'
+ORDER BY ms.vendor_name;
+
+-- 12. Find stalls with a named product in inventory.
+SELECT ms.stall_id, ms.stall_number, ms.vendor_name,
+       si.product_id, si.product_name, si.amount,
+       ms.city, ms.state
+FROM MARKET_STALLS AS ms
+JOIN STALL_INVENTORY AS si ON ms.stall_id = si.stall_id
+WHERE LOWER(si.product_name) LIKE '%tomato%'
+ORDER BY ms.vendor_name, si.product_name;
+
+-- 13. Find gardeners and assigned watering frequencies.
+-- Replacement for the horticulture training query.
+SELECT g.employee_id, g.first_name, g.last_name,
+       g.schedule, wa.watering_frequency,
+       p.colloquial_name
+FROM GARDENER AS g
+JOIN WATER_ALLOTMENT AS wa
+  ON g.watering_frequency = wa.watering_frequency
+JOIN PLANT AS p ON wa.p_ID = p.plant_ID
+ORDER BY g.last_name, g.first_name;
+
+-- 14. Find harvest products associated with a plant.
+-- Replacement for the horticulture class query.
+SELECT p.plant_ID, p.colloquial_name,
+       h.plant_product_id, h.plant_product_name,
+       h.harvested_amount
+FROM PLANT AS p
+JOIN HARVEST AS h ON p.plant_ID = h.p_ID
+WHERE LOWER(p.colloquial_name) LIKE '%tomato%'
+ORDER BY h.plant_product_name;
+
+-- 15. Find stalls accepting a given payment method.
+SELECT ms.stall_id, ms.stall_number, ms.vendor_name,
+       ms.city, ms.state, mspm.payment_method
+FROM MARKET_STALLS AS ms
+JOIN MARKET_STALLS_PAYMENT_METHOD AS mspm
+  ON ms.stall_id = mspm.stall_id
+WHERE LOWER(mspm.payment_method) = 'cash'
+ORDER BY ms.vendor_name;
+
+-- 16. Find gardeners assigned to a specific market stall.
+SELECT ms.stall_id, ms.stall_number, ms.vendor_name,
+       g.employee_id, g.first_name,
+       g.last_name, g.schedule
+FROM MARKET_STALLS AS ms
+JOIN GARDENER AS g ON ms.stall_id = g.stall_id
+WHERE ms.stall_id = 1
+ORDER BY g.last_name, g.first_name;
