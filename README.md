@@ -10,6 +10,17 @@
 - Removed a broken domain `csc346.gardendatabase` (typo, no TLD) and the redirect that pointed the `.vercel.app` address at it.
 - The other project in the team, `garden_database` (GitHub `finalcsc99-cmd/GardenDatabase`, `gardendatabase.vercel.app`), shows a 404. Untouched.
 
+## Garden Manager app (`/app`)
+`public/app.html` is the interactive interface: add, edit and delete rows in all 17 tables, foreign-key dropdowns, live views, a SQL console, and a log showing the exact SQL each action ran. It picks its database automatically:
+
+- **Live MySQL mode**: when served by `server/app.py` (Flask + mysql-connector) on the same laptop as MySQL. Changes go into `garden_management_system` and show up in MySQL Workbench.
+  ```sh
+  pip install -r server/requirements.txt
+  python server/app.py --init   # first time: builds the database from the project .sql (asks for the MySQL password)
+  python server/app.py          # later runs; open http://localhost:5000/app
+  ```
+- **Browser mode**: anywhere else (e.g. the Vercel site). A SQLite copy runs in the browser tab and is saved in localStorage. **Reset database** restores the sample data. Add `?mode=browser` to force this mode.
+
 ## Where things are
 | Path | What |
 |---|---|
