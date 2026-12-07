@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1533'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff6fa8'/%3E%3C/svg%3E">
+<title>Garden Management System — Database Project</title>
+<meta name="description" content="Garden Management System relational database: ER diagram, schema, sample data, 16 search queries, indexes and views, with an in-browser SQL query console.">
+<style>
+:root{
+  --navy-950:#060d24; --navy-900:#0b1533; --navy-800:#121f47; --navy-700:#1a2a5c; --navy-600:#263a78;
+  --pink-500:#ff6fa8; --pink-400:#ff8fbd; --pink-300:#ffb3d1; --pink-100:#ffe4ef;
+  --text:#e9edf8; --muted:#a9b3d1; --line:#2a3b72;
+  --radius:14px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--navy-900);color:var(--text);line-height:1.55}
+a{color:var(--pink-400)} a:hover{color:var(--pink-300)}
+:focus-visible{outline:2px solid var(--pink-400);outline-offset:2px}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(6,13,36,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:22px;padding:12px 20px;overflow-x:auto}
+nav .brand{font-weight:700;color:var(--pink-300);white-space:nowrap;text-decoration:none}
+nav .brand span{color:var(--text)}
+nav a.l{color:var(--muted);text-decoration:none;font-size:.93rem;white-space:nowrap}
+nav a.l:hover{color:var(--pink-300)}
+
+/* Hero */
+header.hero{background:radial-gradient(1200px 400px at 80% -10%,rgba(255,111,168,.28),transparent 60%),linear-gradient(160deg,var(--navy-950),var(--navy-800));border-bottom:3px solid var(--pink-500)}
+header.hero .in{max-width:1180px;margin:auto;padding:64px 20px 54px}
+.eyebrow{display:inline-block;background:rgba(255,111,168,.15);color:var(--pink-300);border:1px solid rgba(255,111,168,.4);padding:4px 12px;border-radius:999px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:clamp(2rem,4.5vw,3.2rem);margin:16px 0 10px;line-height:1.1}
+h1 em{font-style:normal;color:var(--pink-500)}
+.lede{color:var(--muted);max-width:760px;font-size:1.08rem;margin:0}
+.team{margin:18px 0 0;color:var(--text);font-size:1rem}
+.team span{color:var(--pink-300);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-right:10px}
+.stats{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.stat{background:var(--navy-800);border:1px solid var(--line);border-radius:var(--radius);padding:14px 20px;min-width:130px}
+.stat b{display:block;font-size:1.7rem;color:var(--pink-400)}
+.stat span{color:var(--muted);font-size:.88rem}
+
+main{max-width:1180px;margin:auto;padding:10px 20px 60px}
+section{padding:46px 0 10px}
+h2{font-size:1.7rem;margin:0 0 6px;display:flex;align-items:center;gap:12px}
+h2::before{content:"";width:6px;height:26px;border-radius:3px;background:var(--pink-500)}
+.sub{color:var(--muted);margin:0 0 22px}
+
+.card{background:var(--navy-800);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+
+/* Diagrams */
+figure{margin:0}
+figure .img{background:#fff;border-radius:10px;padding:8px;cursor:zoom-in;border:2px solid transparent;transition:border-color .15s}
+figure .img:hover{border-color:var(--pink-400)}
+figure img{width:100%;height:auto;display:block}
+figcaption{margin-top:12px;color:var(--muted);font-size:.93rem}
+figcaption b{color:var(--pink-300)}
+.lightbox{position:fixed;inset:0;background:rgba(6,13,36,.94);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;cursor:zoom-out}
+.lightbox.on{display:flex}
+.lightbox img{max-width:100%;max-height:100%;background:#fff;border-radius:8px;padding:6px}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;font:inherit;font-size:.9rem}
+.tab[aria-selected="true"]{background:var(--pink-500);color:var(--navy-950);border-color:var(--pink-500);font-weight:600}
+
+/* Code */
+.code{position:relative}
+pre{margin:0;background:var(--navy-950);border:1px solid var(--line);border-radius:10px;padding:16px 18px;overflow:auto;font:13.5px/1.6 var(--mono);color:#d6dcf0;max-height:520px}
+.kw{color:var(--pink-400);font-weight:600}.str{color:#9fe0c9}.num{color:#ffd28a}.com{color:#6f7da8;font-style:italic}.fn{color:#9ec5ff}
+.copy{position:absolute;top:8px;right:8px;background:var(--navy-700);color:var(--pink-100);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:.78rem;cursor:pointer}
+.copy:hover{border-color:var(--pink-400)}
+
+/* Queries */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.filters input{flex:1;min-width:220px;background:var(--navy-800);border:1px solid var(--line);color:var(--text);padding:10px 14px;border-radius:10px;font:inherit}
+.filters input::placeholder{color:#7d88ad}
+.q{margin-bottom:18px}
+.qhead{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px}
+.qnum{flex:none;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--pink-500),#e0558f);color:var(--navy-950);display:grid;place-items:center;font-weight:800}
+.qhead h3{margin:0;font-size:1.1rem}
+.qhead p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+.qbody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+@media (max-width:880px){.qbody{grid-template-columns:1fr}}
+.reslabel{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--pink-300);margin:0 0 6px}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:340px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th{background:var(--navy-700);color:var(--pink-100);text-align:left;padding:8px 10px;position:sticky;top:0;white-space:nowrap}
+td{padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+td.null{color:#6f7da8;font-style:italic}
+.empty{padding:14px;color:var(--muted);font-size:.9rem}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--pink-500);color:var(--navy-950);border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--pink-400);color:var(--navy-950)}
+.btn.ghost{background:transparent;color:var(--pink-300);border:1px solid var(--pink-500)}
+.btn.ghost:hover{background:rgba(255,111,168,.12)}
+.qactions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.note{border-left:3px solid var(--pink-500);background:rgba(255,111,168,.08);padding:10px 14px;border-radius:0 8px 8px 0;color:var(--pink-100);font-size:.92rem;margin:0 0 18px}
+
+/* Playground */
+.pg textarea{width:100%;min-height:200px;resize:vertical;background:var(--navy-950);color:#e2e7f7;border:1px solid var(--line);border-radius:10px;padding:14px;font:14px/1.6 var(--mono)}
+.pg textarea:focus{border-color:var(--pink-400);outline:none}
+.pgbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.status{color:var(--muted);font-size:.88rem}
+.status.err{color:#ff9db0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--navy-700);color:var(--pink-100);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:.8rem;cursor:pointer;font-family:var(--mono)}
+.chip:hover{border-color:var(--pink-400)}
+.chip i{font-style:normal;color:var(--muted)}
+#pgout .tbl{margin-top:10px}
+
+.downloads{display:flex;gap:12px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:26px 20px;font-size:.88rem}
+footer b{color:var(--pink-300)}
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <a class="brand" href="#top">Garden<span>DB</span></a>
+  <a class="l" href="#diagrams">Diagrams</a>
+  <a class="l" href="#schema">Schema</a>
+  <a class="l" href="#queries">Queries</a>
+  <a class="l" href="#views">Views</a>
+  <a class="l" href="#playground">Query Console</a>
+  <a class="l" href="#downloads">Downloads</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="in">
+  <span class="eyebrow">Database Design Project</span>
+  <h1>Garden <em>Management</em> System</h1>
+  <p class="lede">A relational database for running a community garden: plants and their growing conditions, garden plots and staffing, gardeners, watering schedules, harvests, and the market stalls that sell the produce.</p>
+  <p class="team"><span>Team</span> Elizabeth Willard · Matthew Tibbitts · Zack Mongeau</p>
+  <div class="stats">
+    <div class="stat"><b>17</b><span>tables</span></div>
+    <div class="stat"><b>16</b><span>search queries</span></div>
+    <div class="stat"><b>6</b><span>views</span></div>
+    <div class="stat"><b>7</b><span>indexes</span></div>
+  </div>
+</div></header>
+
+<main>
+<section id="diagrams">
+  <h2>Diagrams</h2>
+  <p class="sub">Click a diagram to enlarge it.</p>
+  <div class="grid2">
+    <figure class="card">
+      <div class="img" data-full="assets/er.webp"><img src="assets/er.webp" alt="Entity-relationship diagram of the Garden Management System" loading="lazy"></div>
+      <figcaption><b>ER diagram</b>: entities, attributes (multivalued, composite, derived) and relationships.</figcaption>
+    </figure>
+    <figure class="card">
+      <div class="img" data-full="assets/schema.webp"><img src="assets/schema.webp" alt="Relational schema diagram of the Garden Management System" loading="lazy"></div>
+      <figcaption><b>Relational schema</b>: tables, primary keys and foreign-key links.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="schema">
+  <h2>Schema &amp; data</h2>
+  <p class="sub">MySQL source for the database (from <code>Garden_Management_SQL_base.sql</code>).</p>
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="t-schema">Tables</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t-data">Sample data</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t-index">Indexes</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t-counts">Row counts</button>
+    </div>
+    <div class="tp code" id="t-schema"><pre class="sql">CREATE TABLE PLANT
+(
+  plant_ID INT,
+  latin_name VARCHAR(100),
+  colloquial_name VARCHAR(100),
+  elevation INT,
+  precipitation INT,
+  sunlight VARCHAR(30),
+  num_harvests INT,
+  PRIMARY KEY (plant_ID)
+);
+
+CREATE TABLE HARVEST
+(
+	plant_product_id INT,
+    plant_product_name VARCHAR(100),
+    harvested_amount INT,
+    PRIMARY KEY (plant_product_id)
+);
+
+ALTER TABLE PLANT ADD COLUMN product_id INT;
+ALTER TABLE PLANT ADD FOREIGN KEY (product_id) REFERENCES HARVEST(plant_product_id);
+
+CREATE TABLE MARKET_STALLS
+(
+  vendor_name VARCHAR(100),
+  stall_id INT,
+  stall_number INT,
+  street_num INT,
+  street_name VARCHAR(100),
+  city VARCHAR(100),
+  state VARCHAR(50),
+  country VARCHAR(50),
+  zip VARCHAR(10),
+  PRIMARY KEY (stall_id)
+);
+#drop table MARKET_STALLS;
+
+CREATE TABLE STALL_INVENTORY
+(
+	product_id INT,
+    product_name VARCHAR(100),
+    amount INT,
+    stall_id INT,
+    PRIMARY KEY (product_id),
+    FOREIGN KEY (product_id) REFERENCES HARVEST(plant_product_id),
+    FOREIGN KEY (stall_id) REFERENCES MARKET_STALLS(stall_id)
+);
+
+#drop table STALL_INVENTORY;
+
+CREATE TABLE WATER_ALLOTMENT
+(
+  watering_frequency INT,
+  p_ID INT,
+  PRIMARY KEY (watering_frequency),
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID)
+);
+
+CREATE TABLE GARDENER
+(
+  employee_id INT,
+  first_name VARCHAR(50),
+  middle_name VARCHAR(50),
+  last_name VARCHAR(50),
+  salary DECIMAL(10,2),
+  house_number INT,
+  street_name VARCHAR(100),
+  apartment_num VARCHAR(10),
+  city VARCHAR(100),
+  state VARCHAR(100),
+  country VARCHAR(50),
+  zip_code VARCHAR(10),
+  date_of_birth DATE,
+  schedule VARCHAR(100),
+  stall_id INT,
+  watering_frequency INT,
+  PRIMARY KEY (employee_id),
+  FOREIGN KEY (stall_id) REFERENCES MARKET_STALLS(stall_id),
+  FOREIGN KEY (watering_frequency) REFERENCES WATER_ALLOTMENT(watering_frequency)
+);
+
+CREATE TABLE GARDEN_PLOT
+(
+  minimum_gardeners_needed INT,
+  garden_plot_id INT,
+  p_ID INT,
+  PRIMARY KEY (garden_plot_id),
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID)
+);
+
+CREATE TABLE CARETAKER
+(
+  p_ID INT,
+  employee_id INT,
+  PRIMARY KEY (p_ID, employee_id),
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID),
+  FOREIGN KEY (employee_id) REFERENCES GARDENER(employee_id)
+);
+
+CREATE TABLE LISTING
+(
+  p_ID INT,
+  stall_id INT,
+  PRIMARY KEY (p_ID, stall_id),
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID),
+  FOREIGN KEY (stall_id) REFERENCES MARKET_STALLS(stall_id)
+);
+
+CREATE TABLE WORK_SCHEDULED
+(
+  garden_plot_id INT,
+  employee_id INT,
+  PRIMARY KEY (garden_plot_id, employee_id),
+  FOREIGN KEY (garden_plot_id) REFERENCES GARDEN_PLOT(garden_plot_id),
+  FOREIGN KEY (employee_id) REFERENCES GARDENER(employee_id)
+);
+
+CREATE TABLE PLANT_CATEGORY
+(
+  category VARCHAR(50),
+  p_ID INT,
+  PRIMARY KEY (category, p_ID),
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID)
+);
+
+CREATE TABLE PLANT_SEASONS_GROWING
+(
+  seasons_growing VARCHAR(20),
+  p_ID INT,
+  PRIMARY KEY (seasons_growing, p_ID),
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID)
+);
+
+CREATE TABLE GARDENER_ADDRESS
+(
+  address VARCHAR(200),
+  employee_id INT,
+  PRIMARY KEY (address, employee_id),
+  FOREIGN KEY (employee_id) REFERENCES GARDENER(employee_id)
+);
+
+CREATE TABLE GARDENER_PHONE_NUMBER
+(
+  phone_number VARCHAR(20),
+  employee_id INT,
+  PRIMARY KEY (phone_number, employee_id),
+  FOREIGN KEY (employee_id) REFERENCES GARDENER(employee_id)
+);
+
+CREATE TABLE MARKET_STALLS_PAYMENT_METHOD
+(
+  payment_method VARCHAR(30),
+  stall_id INT,
+  PRIMARY KEY (payment_method, stall_id),
+  FOREIGN KEY (stall_id) REFERENCES MARKET_STALLS(stall_id)
+);
+
+CREATE TABLE GARDEN_PLOT_ACTIVE_SEASON
+(
+  active_season VARCHAR(20),
+  garden_plot_id INT,
+  PRIMARY KEY (active_season, garden_plot_id),
+  FOREIGN KEY (garden_plot_id) REFERENCES GARDEN_PLOT(garden_plot_id)
+);
+
+CREATE TABLE WATER_ALLOTMENT_WATER_AMOUNT
+(
+  water_amount DECIMAL(8,2),
+  watering_frequency INT,
+  PRIMARY KEY (water_amount, watering_frequency),
+  FOREIGN KEY (watering_frequency) REFERENCES WATER_ALLOTMENT(watering_frequency)
+);</pre></div>
+    <div class="tp code" id="t-data" hidden><pre class="sql">-- Insert parent tables before the tables that reference them.
+
+INSERT INTO HARVEST (plant_product_id, plant_product_name, harvested_amount) VALUES
+  (1, 'Roma Tomatoes', 120),
+  (2, 'Basil Leaves', 60),
+  (3, 'Sweet Corn', 200);
+SELECT * FROM HARVEST;
+
+INSERT INTO PLANT (plant_ID, latin_name, colloquial_name, elevation, precipitation, sunlight, num_harvests, product_id) VALUES
+  (1, 'Solanum lycopersicum', 'Tomato', 300, 800, 'Full sun', 3, 1),
+  (2, 'Ocimum basilicum', 'Basil', 200, 600, 'Partial sun', 5, 2),
+  (3, 'Zea mays', 'Corn', 250, 700, 'Full sun', 1, 3);
+SELECT * FROM PLANT;
+
+INSERT INTO MARKET_STALLS (vendor_name, stall_id, stall_number, street_num, street_name, city, state, country, zip) VALUES
+  ('Green Thumb Produce', 1, 12, 45, 'Main Street', 'Kingston', 'RI', 'USA', '02881'),
+  ('Harvest Hollow', 2, 7, 100, 'Market Square', 'Providence', 'RI', 'USA', '02903');
+SELECT * FROM MARKET_STALLS;
+
+INSERT INTO STALL_INVENTORY (product_id, product_name, amount, stall_id) VALUES
+  (1, 'Roma Tomatoes', 80, 1),
+  (2, 'Basil Leaves', 40, 1),
+  (3, 'Sweet Corn', 150, 2);
+SELECT * FROM STALL_INVENTORY;
+
+INSERT INTO WATER_ALLOTMENT (watering_frequency, p_ID) VALUES
+  (2, 1),
+  (3, 2),
+  (1, 3);
+SELECT * FROM WATER_ALLOTMENT;
+
+INSERT INTO GARDENER (employee_id, first_name, middle_name, last_name, salary, house_number, street_name, apartment_num, city, state, country, zip_code, date_of_birth, schedule, stall_id, watering_frequency) VALUES
+  (1, 'Maria', 'Elena', 'Lopez', 42000.00, 12, 'Elm Street', NULL, 'Kingston', 'RI', 'USA', '02881', '1990-04-12', 'Mon-Fri 8am-4pm', 1, 2),
+  (2, 'James', 'Alan', 'Carter', 38500.50, 88, 'Oak Avenue', '2B', 'Providence', 'RI', 'USA', '02903', '1985-09-30', 'Tue-Sat 7am-3pm', 2, 3);
+SELECT * FROM GARDENER;
+
+INSERT INTO GARDEN_PLOT (minimum_gardeners_needed, garden_plot_id, p_ID) VALUES
+  (2, 1, 1),
+  (1, 2, 2),
+  (3, 3, 3);
+SELECT * FROM GARDEN_PLOT;
+
+INSERT INTO CARETAKER (p_ID, employee_id) VALUES
+  (1, 1),
+  (2, 1),
+  (3, 2);
+SELECT * FROM CARETAKER;
+
+INSERT INTO LISTING (p_ID, stall_id) VALUES
+  (1, 1),
+  (2, 1),
+  (3, 2);
+SELECT * FROM LISTING;
+
+INSERT INTO WORK_SCHEDULED (garden_plot_id, employee_id) VALUES
+  (1, 1),
+  (2, 1),
+  (3, 2);
+SELECT * FROM WORK_SCHEDULED;
+
+INSERT INTO PLANT_CATEGORY (category, p_ID) VALUES
+  ('Vegetable', 1),
+  ('Herb', 2),
+  ('Grain', 3);
+SELECT * FROM PLANT_CATEGORY;
+
+INSERT INTO PLANT_SEASONS_GROWING (seasons_growing, p_ID) VALUES
+  ('Summer', 1),
+  ('Spring', 2),
+  ('Summer', 2),
+  ('Summer', 3);
+SELECT * FROM PLANT_SEASONS_GROWING;
+
+INSERT INTO GARDENER_ADDRESS (address, employee_id) VALUES
+  ('12 Elm Street, Kingston, RI 02881', 1),
+  ('88 Oak Avenue Apt 2B, Providence, RI 02903', 2);
+SELECT * FROM GARDENER_ADDRESS;
+
+INSERT INTO GARDENER_PHONE_NUMBER (phone_number, employee_id) VALUES
+  ('401-555-0101', 1),
+  ('401-555-0102', 2);
+SELECT * FROM GARDENER_PHONE_NUMBER;
+
+INSERT INTO MARKET_STALLS_PAYMENT_METHOD (payment_method, stall_id) VALUES
+  ('Cash', 1),
+  ('Credit Card', 1),
+  ('Cash', 2);
+SELECT * FROM MARKET_STALLS_PAYMENT_METHOD;
+
+INSERT INTO GARDEN_PLOT_ACTIVE_SEASON (active_season, garden_plot_id) VALUES
+  ('Summer', 1),
+  ('Spring', 2),
+  ('Summer', 3);
+SELECT * FROM GARDEN_PLOT_ACTIVE_SEASON;
+
+INSERT INTO WATER_ALLOTMENT_WATER_AMOUNT (water_amount, watering_frequency) VALUES
+  (1.50, 1),
+  (2.00, 2),
+  (2.50, 3);
+SELECT * FROM WATER_ALLOTMENT_WATER_AMOUNT;</pre></div>
+    <div class="tp code" id="t-index" hidden><pre class="sql">-- Primary keys and foreign keys are already indexed by InnoDB. Composite PKs such as
+-- PLANT_CATEGORY(category, p_ID) and PLANT_SEASONS_GROWING(seasons_growing, p_ID) already
+-- cover lookups by category/season, so no extra index is needed there.
+-- The indexes below target the columns used in the search queries above.
+
+-- Plant lookup by common / scientific name (queries 1, 9, 10, 11, 14)
+CREATE INDEX idx_plant_colloquial_name ON PLANT (colloquial_name);
+CREATE INDEX idx_plant_latin_name ON PLANT (latin_name);
+
+-- Growing-condition search (query 2): equality on sunlight, range on precipitation
+CREATE INDEX idx_plant_sunlight_precip ON PLANT (sunlight, precipitation);
+
+-- Gardener search and ordering by name (queries 6, 8, 9, 13, 16)
+CREATE INDEX idx_gardener_name ON GARDENER (last_name, first_name);
+
+-- Vendor and location lookups for market stalls
+CREATE INDEX idx_stall_vendor_name ON MARKET_STALLS (vendor_name);
+CREATE INDEX idx_stall_city_state ON MARKET_STALLS (city, state);
+
+-- Inventory search by product name (query 12)
+CREATE INDEX idx_stall_inventory_product_name ON STALL_INVENTORY (product_name);
+
+SHOW INDEX FROM PLANT;
+SHOW INDEX FROM GARDENER;
+
+-- Verify an index is used:
+EXPLAIN SELECT plant_ID, colloquial_name FROM PLANT WHERE colloquial_name = 'Tomato';</pre></div>
+    <div class="tp" id="t-counts" hidden></div>
+  </div>
+</section>
+
+<section id="queries">
+  <h2>Search queries</h2>
+  <p class="sub">Each query in MySQL, with its result on the sample data.</p>
+  <div class="filters"><input id="qfilter" type="search" placeholder="Filter queries (e.g. gardener, stall, season)..." aria-label="Filter queries"></div>
+  <div id="qlist"></div>
+</section>
+
+<section id="views">
+  <h2>Views</h2>
+  <p class="sub">Saved queries that bundle common lookups into one virtual table.</p>
+  <div id="vlist"></div>
+</section>
+
+<section id="playground">
+  <h2>Query Console</h2>
+  <p class="sub">Run your own queries against the database, right in your browser.</p>
+  <p class="note">The query console uses <b>SQLite</b> (via sql.js), so the database is a small SQLite translation of the MySQL script above. <code>CONCAT</code> becomes <code>||</code> and <code>GROUP_CONCAT(... SEPARATOR ...)</code> becomes <code>GROUP_CONCAT(x, ', ')</code>. Nothing you run is saved. Reload the page or press Reset to start over.</p>
+  <div class="card pg">
+    <div class="chips" id="chips"></div>
+    <textarea id="pgsql" spellcheck="false" aria-label="SQL query">SELECT * FROM v_plant_overview;</textarea>
+    <div class="pgbar">
+      <button class="btn" id="pgrun">Run query</button>
+      <button class="btn ghost" id="pgreset">Reset database</button>
+      <span class="status" id="pgstatus">The database loads when you first run a query. Ctrl+Enter runs.</span>
+    </div>
+    <div id="pgout"></div>
+  </div>
+</section>
+
+<section id="downloads">
+  <h2>Downloads</h2>
+  <p class="sub">Original project files.</p>
+  <div class="downloads">
+    <a class="btn" href="files/Garden_Management_SQL_base.sql" download>Full MySQL script (.sql)</a>
+    <a class="btn ghost" href="files/Garden_management_SQL_queries.txt" download>Queries (.txt)</a>
+    <a class="btn ghost" href="assets/sqlite-setup.sql" download>SQLite version (.sql)</a>
+  </div>
+</section>
+</main>
+
+<footer>Garden Management System, a <b>database design project</b> by Elizabeth Willard, Matthew Tibbitts &amp; Zack Mongeau. Sample data is fictional.</footer>
+
+<div class="lightbox" id="lb" role="dialog" aria-label="Enlarged diagram"><img alt=""></div>
+
+<script id="data" type="application/json">{"queries":[{"n":1,"title":"Find plants by common or scientific name.","notes":[],"sql":"SELECT plant_ID, latin_name, colloquial_name\nFROM PLANT\nWHERE LOWER(latin_name) LIKE '%tomato%'\n   OR LOWER(colloquial_name) LIKE '%tomato%'\nORDER BY colloquial_name;","result":{"columns":["plant_ID","latin_name","colloquial_name"],"values":[[1,"Solanum lycopersicum","Tomato"]]}},{"n":2,"title":"Find plants suitable for given growing conditions.","notes":[],"sql":"-- sunlight is stored as text, not a number.\nSELECT plant_ID, colloquial_name, elevation, precipitation, sunlight\nFROM PLANT\nWHERE LOWER(sunlight) = 'full sun'\n  AND precipitation >= 700\nORDER BY precipitation DESC;","result":{"columns":["plant_ID","colloquial_name","elevation","precipitation","sunlight"],"values":[[1,"Tomato",300,800,"Full sun"],[3,"Corn",250,700,"Full sun"]]}},{"n":3,"title":"Find plants in a given category.","notes":[],"sql":"SELECT p.plant_ID, p.latin_name, p.colloquial_name, pc.category\nFROM PLANT AS p\nJOIN PLANT_CATEGORY AS pc ON p.plant_ID = pc.p_ID\nWHERE LOWER(pc.category) = 'vegetable'\nORDER BY p.colloquial_name;","result":{"columns":["plant_ID","latin_name","colloquial_name","category"],"values":[[1,"Solanum lycopersicum","Tomato","Vegetable"]]}},{"n":4,"title":"Find plants that grow in a particular season.","notes":[],"sql":"SELECT p.plant_ID, p.colloquial_name, psg.seasons_growing\nFROM PLANT AS p\nJOIN PLANT_SEASONS_GROWING AS psg ON p.plant_ID = psg.p_ID\nWHERE LOWER(psg.seasons_growing) = 'summer'\nORDER BY p.colloquial_name;","result":{"columns":["plant_ID","colloquial_name","seasons_growing"],"values":[[2,"Basil","Summer"],[3,"Corn","Summer"],[1,"Tomato","Summer"]]}},{"n":5,"title":"Find garden plots active in a given season.","notes":[],"sql":"SELECT gp.garden_plot_id, p.colloquial_name,\n       gpas.active_season, gp.minimum_gardeners_needed\nFROM GARDEN_PLOT AS gp\nJOIN PLANT AS p ON gp.p_ID = p.plant_ID\nJOIN GARDEN_PLOT_ACTIVE_SEASON AS gpas\n  ON gp.garden_plot_id = gpas.garden_plot_id\nWHERE LOWER(gpas.active_season) = 'summer'\nORDER BY gp.garden_plot_id;","result":{"columns":["garden_plot_id","colloquial_name","active_season","minimum_gardeners_needed"],"values":[[1,"Tomato","Summer",2],[3,"Corn","Summer",3]]}},{"n":6,"title":"List gardeners assigned to a specific plot.","notes":[],"sql":"SELECT gp.garden_plot_id, g.employee_id,\n       g.first_name, g.last_name, g.schedule\nFROM GARDEN_PLOT AS gp\nJOIN WORK_SCHEDULED AS ws\n  ON gp.garden_plot_id = ws.garden_plot_id\nJOIN GARDENER AS g ON ws.employee_id = g.employee_id\nWHERE gp.garden_plot_id = 1\nORDER BY g.last_name, g.first_name;","result":{"columns":["garden_plot_id","employee_id","first_name","last_name","schedule"],"values":[[1,1,"Maria","Lopez","Mon-Fri 8am-4pm"]]}},{"n":7,"title":"Find plots with fewer gardeners than required.","notes":[],"sql":"SELECT gp.garden_plot_id, p.colloquial_name,\n       gp.minimum_gardeners_needed,\n       COUNT(ws.employee_id) AS assignedGardeners,\n       gp.minimum_gardeners_needed -\n       COUNT(ws.employee_id) AS gardenersNeeded\nFROM GARDEN_PLOT AS gp\nJOIN PLANT AS p ON gp.p_ID = p.plant_ID\nLEFT JOIN WORK_SCHEDULED AS ws\n  ON gp.garden_plot_id = ws.garden_plot_id\nGROUP BY gp.garden_plot_id, p.colloquial_name,\n         gp.minimum_gardeners_needed\nHAVING COUNT(ws.employee_id) \u003c gp.minimum_gardeners_needed\nORDER BY gardenersNeeded DESC, gp.garden_plot_id;","result":{"columns":["garden_plot_id","colloquial_name","minimum_gardeners_needed","assignedGardeners","gardenersNeeded"],"values":[[3,"Corn",3,1,2],[1,"Tomato",2,1,1]]}},{"n":8,"title":"Search gardeners by first or last name.","notes":[],"sql":"SELECT employee_id, first_name, last_name, schedule\nFROM GARDENER\nWHERE LOWER(first_name) LIKE '%maria%'\n   OR LOWER(last_name) LIKE '%maria%'\nORDER BY last_name, first_name;","result":{"columns":["employee_id","first_name","last_name","schedule"],"values":[[1,"Maria","Lopez","Mon-Fri 8am-4pm"]]}},{"n":9,"title":"Find gardeners responsible for a particular plant.","notes":[],"sql":"SELECT p.plant_ID, p.colloquial_name,\n       g.employee_id, g.first_name, g.last_name\nFROM PLANT AS p\nJOIN CARETAKER AS c ON p.plant_ID = c.p_ID\nJOIN GARDENER AS g ON c.employee_id = g.employee_id\nWHERE LOWER(p.colloquial_name) LIKE '%tomato%'\nORDER BY g.last_name, g.first_name;","result":{"columns":["plant_ID","colloquial_name","employee_id","first_name","last_name"],"values":[[1,"Tomato",1,"Maria","Lopez"]]}},{"n":10,"title":"Find watering requirements for a plant.","notes":[],"sql":"SELECT p.plant_ID, p.colloquial_name,\n       wa.watering_frequency, wawa.water_amount\nFROM PLANT AS p\nJOIN WATER_ALLOTMENT AS wa ON p.plant_ID = wa.p_ID\nLEFT JOIN WATER_ALLOTMENT_WATER_AMOUNT AS wawa\n  ON wa.watering_frequency = wawa.watering_frequency\nWHERE LOWER(p.colloquial_name) LIKE '%tomato%'\nORDER BY wa.watering_frequency;","result":{"columns":["plant_ID","colloquial_name","watering_frequency","water_amount"],"values":[[1,"Tomato",2,2]]}},{"n":11,"title":"Find stalls where a named plant is listed for sale.","notes":[],"sql":"SELECT ms.stall_id, ms.stall_number, ms.vendor_name,\n       ms.city, ms.state, p.plant_ID, p.colloquial_name\nFROM MARKET_STALLS AS ms\nJOIN LISTING AS l ON ms.stall_id = l.stall_id\nJOIN PLANT AS p ON l.p_ID = p.plant_ID\nWHERE LOWER(p.colloquial_name) LIKE '%tomato%'\nORDER BY ms.vendor_name;","result":{"columns":["stall_id","stall_number","vendor_name","city","state","plant_ID","colloquial_name"],"values":[[1,12,"Green Thumb Produce","Kingston","RI",1,"Tomato"]]}},{"n":12,"title":"Find stalls with a named product in inventory.","notes":[],"sql":"SELECT ms.stall_id, ms.stall_number, ms.vendor_name,\n       si.product_id, si.product_name, si.amount,\n       ms.city, ms.state\nFROM MARKET_STALLS AS ms\nJOIN STALL_INVENTORY AS si ON ms.stall_id = si.stall_id\nWHERE LOWER(si.product_name) LIKE '%tomato%'\nORDER BY ms.vendor_name, si.product_name;","result":{"columns":["stall_id","stall_number","vendor_name","product_id","product_name","amount","city","state"],"values":[[1,12,"Green Thumb Produce",1,"Roma Tomatoes",80,"Kingston","RI"]]}},{"n":13,"title":"Find gardeners and assigned watering frequencies.","notes":[],"sql":"-- Replacement for the horticulture training query.\nSELECT g.employee_id, g.first_name, g.last_name,\n       g.schedule, wa.watering_frequency,\n       p.colloquial_name\nFROM GARDENER AS g\nJOIN WATER_ALLOTMENT AS wa\n  ON g.watering_frequency = wa.watering_frequency\nJOIN PLANT AS p ON wa.p_ID = p.plant_ID\nORDER BY g.last_name, g.first_name;","result":{"columns":["employee_id","first_name","last_name","schedule","watering_frequency","colloquial_name"],"values":[[2,"James","Carter","Tue-Sat 7am-3pm",3,"Basil"],[1,"Maria","Lopez","Mon-Fri 8am-4pm",2,"Tomato"]]}},{"n":14,"title":"Find harvest products associated with a plant.","notes":[],"sql":"-- Replacement for the horticulture class query.\nSELECT p.plant_ID, p.colloquial_name,\n       h.plant_product_id, h.plant_product_name,\n       h.harvested_amount\nFROM PLANT AS p\nJOIN HARVEST AS h ON p.product_id = h.plant_product_id\nWHERE LOWER(p.colloquial_name) LIKE '%tomato%'\nORDER BY h.plant_product_name;","result":{"columns":["plant_ID","colloquial_name","plant_product_id","plant_product_name","harvested_amount"],"values":[[1,"Tomato",1,"Roma Tomatoes",120]]}},{"n":15,"title":"Find stalls accepting a given payment method.","notes":[],"sql":"SELECT ms.stall_id, ms.stall_number, ms.vendor_name,\n       ms.city, ms.state, mspm.payment_method\nFROM MARKET_STALLS AS ms\nJOIN MARKET_STALLS_PAYMENT_METHOD AS mspm\n  ON ms.stall_id = mspm.stall_id\nWHERE LOWER(mspm.payment_method) = 'cash'\nORDER BY ms.vendor_name;","result":{"columns":["stall_id","stall_number","vendor_name","city","state","payment_method"],"values":[[1,12,"Green Thumb Produce","Kingston","RI","Cash"],[2,7,"Harvest Hollow","Providence","RI","Cash"]]}},{"n":16,"title":"Find gardeners assigned to a specific market stall.","notes":[],"sql":"SELECT ms.stall_id, ms.stall_number, ms.vendor_name,\n       g.employee_id, g.first_name,\n       g.last_name, g.schedule\nFROM MARKET_STALLS AS ms\nJOIN GARDENER AS g ON ms.stall_id = g.stall_id\nWHERE ms.stall_id = 1\nORDER BY g.last_name, g.first_name;","result":{"columns":["stall_id","stall_number","vendor_name","employee_id","first_name","last_name","schedule"],"values":[[1,12,"Green Thumb Produce",1,"Maria","Lopez","Mon-Fri 8am-4pm"]]}}],"views":[{"title":"View 1: Plant catalog with product, categories and growing seasons in one row","name":"v_plant_overview","sql":"CREATE OR REPLACE VIEW v_plant_overview AS\nSELECT p.plant_ID, p.colloquial_name, p.latin_name, p.sunlight,\n       p.elevation, p.precipitation, p.num_harvests,\n       h.plant_product_name,\n       (SELECT GROUP_CONCAT(pc.category ORDER BY pc.category SEPARATOR ', ')\n          FROM PLANT_CATEGORY pc WHERE pc.p_ID = p.plant_ID) AS categories,\n       (SELECT GROUP_CONCAT(psg.seasons_growing ORDER BY psg.seasons_growing SEPARATOR ', ')\n          FROM PLANT_SEASONS_GROWING psg WHERE psg.p_ID = p.plant_ID) AS growing_seasons\nFROM PLANT p\nLEFT JOIN HARVEST h ON p.product_id = h.plant_product_id;","sample":"SELECT * FROM v_plant_overview;","result":{"columns":["plant_ID","colloquial_name","latin_name","sunlight","elevation","precipitation","num_harvests","plant_product_name","categories","growing_seasons"],"values":[[1,"Tomato","Solanum lycopersicum","Full sun",300,800,3,"Roma Tomatoes","Vegetable","Summer"],[2,"Basil","Ocimum basilicum","Partial sun",200,600,5,"Basil Leaves","Herb","Spring, Summer"],[3,"Corn","Zea mays","Full sun",250,700,1,"Sweet Corn","Grain","Summer"]]}},{"title":"View 2: Plots that are understaffed (reuses logic of query 7)","name":"v_understaffed_plots","sql":"CREATE OR REPLACE VIEW v_understaffed_plots AS\nSELECT gp.garden_plot_id, p.colloquial_name,\n       gp.minimum_gardeners_needed,\n       COUNT(ws.employee_id) AS assigned_gardeners,\n       gp.minimum_gardeners_needed - COUNT(ws.employee_id) AS gardeners_needed\nFROM GARDEN_PLOT gp\nJOIN PLANT p ON gp.p_ID = p.plant_ID\nLEFT JOIN WORK_SCHEDULED ws ON gp.garden_plot_id = ws.garden_plot_id\nGROUP BY gp.garden_plot_id, p.colloquial_name, gp.minimum_gardeners_needed\nHAVING COUNT(ws.employee_id) \u003c gp.minimum_gardeners_needed;","sample":"SELECT * FROM v_understaffed_plots;","result":{"columns":["garden_plot_id","colloquial_name","minimum_gardeners_needed","assigned_gardeners","gardeners_needed"],"values":[[1,"Tomato",2,1,1],[3,"Corn",3,1,2]]}},{"title":"View 3: Gardener roster with contact info, stall, and plant count (hides salary / birth date)","name":"v_gardener_roster","sql":"CREATE OR REPLACE VIEW v_gardener_roster AS\nSELECT g.employee_id,\n       CONCAT(g.first_name, ' ', g.last_name) AS full_name,\n       g.schedule,\n       gpn.phone_number,\n       ms.vendor_name AS assigned_stall,\n       (SELECT COUNT(*) FROM CARETAKER c WHERE c.employee_id = g.employee_id) AS plants_cared_for\nFROM GARDENER g\nLEFT JOIN GARDENER_PHONE_NUMBER gpn ON g.employee_id = gpn.employee_id\nLEFT JOIN MARKET_STALLS ms ON g.stall_id = ms.stall_id;","sample":"SELECT * FROM v_gardener_roster;","result":{"columns":["employee_id","full_name","schedule","phone_number","assigned_stall","plants_cared_for"],"values":[[1,"Maria Lopez","Mon-Fri 8am-4pm","401-555-0101","Green Thumb Produce",2],[2,"James Carter","Tue-Sat 7am-3pm","401-555-0102","Harvest Hollow",1]]}},{"title":"View 4: Stall inventory with location and accepted payment methods","name":"v_stall_inventory_detail","sql":"CREATE OR REPLACE VIEW v_stall_inventory_detail AS\nSELECT ms.stall_id, ms.vendor_name, ms.stall_number, ms.city, ms.state,\n       si.product_name, si.amount,\n       (SELECT GROUP_CONCAT(m.payment_method ORDER BY m.payment_method SEPARATOR ', ')\n          FROM MARKET_STALLS_PAYMENT_METHOD m WHERE m.stall_id = ms.stall_id) AS payment_methods\nFROM MARKET_STALLS ms\nJOIN STALL_INVENTORY si ON ms.stall_id = si.stall_id;","sample":"SELECT * FROM v_stall_inventory_detail WHERE payment_methods LIKE '%Credit Card%';","result":{"columns":["stall_id","vendor_name","stall_number","city","state","product_name","amount","payment_methods"],"values":[[1,"Green Thumb Produce",12,"Kingston","RI","Roma Tomatoes",80,"Cash, Credit Card"],[1,"Green Thumb Produce",12,"Kingston","RI","Basil Leaves",40,"Cash, Credit Card"]]}},{"title":"View 5: Watering schedule per plant","name":"v_watering_schedule","sql":"CREATE OR REPLACE VIEW v_watering_schedule AS\nSELECT p.plant_ID, p.colloquial_name,\n       wa.watering_frequency, wawa.water_amount\nFROM PLANT p\nJOIN WATER_ALLOTMENT wa ON p.plant_ID = wa.p_ID\nLEFT JOIN WATER_ALLOTMENT_WATER_AMOUNT wawa\n  ON wa.watering_frequency = wawa.watering_frequency;","sample":"SELECT * FROM v_watering_schedule ORDER BY watering_frequency;","result":{"columns":["plant_ID","colloquial_name","watering_frequency","water_amount"],"values":[[3,"Corn",1,1.5],[1,"Tomato",2,2],[2,"Basil",3,2.5]]}},{"title":"View 6: Harvest produced vs. amount still unaccounted for after stocking stalls","name":"v_harvest_vs_stock","sql":"CREATE OR REPLACE VIEW v_harvest_vs_stock AS\nSELECT h.plant_product_id, h.plant_product_name, h.harvested_amount,\n       COALESCE(SUM(si.amount), 0) AS stocked_at_stalls,\n       h.harvested_amount - COALESCE(SUM(si.amount), 0) AS remaining\nFROM HARVEST h\nLEFT JOIN STALL_INVENTORY si ON h.plant_product_id = si.product_id\nGROUP BY h.plant_product_id, h.plant_product_name, h.harvested_amount;","sample":"SELECT * FROM v_harvest_vs_stock;","result":{"columns":["plant_product_id","plant_product_name","harvested_amount","stocked_at_stalls","remaining"],"values":[[1,"Roma Tomatoes",120,80,40],[2,"Basil Leaves",60,40,20],[3,"Sweet Corn",200,150,50]]}}],"tableCounts":[["CARETAKER",3],["GARDENER",2],["GARDENER_ADDRESS",2],["GARDENER_PHONE_NUMBER",2],["GARDEN_PLOT",3],["GARDEN_PLOT_ACTIVE_SEASON",3],["HARVEST",3],["LISTING",3],["MARKET_STALLS",2],["MARKET_STALLS_PAYMENT_METHOD",3],["PLANT",3],["PLANT_CATEGORY",3],["PLANT_SEASONS_GROWING",4],["STALL_INVENTORY",3],["WATER_ALLOTMENT",3],["WATER_ALLOTMENT_WATER_AMOUNT",3],["WORK_SCHEDULED",3]]}</script>
+<script>
+(function(){
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+// --- SQL highlighter (small, no dependencies)
+const KW = 'SELECT FROM WHERE AND OR NOT JOIN LEFT RIGHT INNER OUTER ON AS ORDER BY GROUP HAVING LIMIT DESC ASC LIKE IN IS NULL CREATE TABLE VIEW INDEX OR REPLACE PRIMARY KEY FOREIGN REFERENCES INSERT INTO VALUES ALTER ADD COLUMN DROP SCHEMA IF EXISTS USE SHOW EXPLAIN DISTINCT CASE WHEN THEN ELSE END SEPARATOR INT VARCHAR DECIMAL DATE UNION ALL'.split(' ');
+const FN = 'COUNT SUM AVG MIN MAX LOWER UPPER CONCAT GROUP_CONCAT COALESCE'.split(' ');
+function hl(src){
+  const re = /(--[^\n]*|#[^\n]*)|('(?:[^']|'')*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)|([\s\S])/g;
+  let out = '', m;
+  while ((m = re.exec(src))){
+    if (m[1]) out += '<span class="com">'+esc(m[1])+'</span>';
+    else if (m[2]) out += '<span class="str">'+esc(m[2])+'</span>';
+    else if (m[3]) out += '<span class="num">'+m[3]+'</span>';
+    else if (m[4]) { const u = m[4].toUpperCase();
+      out += KW.includes(u) ? '<span class="kw">'+esc(m[4])+'</span>' : FN.includes(u) ? '<span class="fn">'+esc(m[4])+'</span>' : esc(m[4]); }
+    else out += esc(m[5]);
+  }
+  return out;
+}
+function codeBlock(sql){
+  const w = document.createElement('div'); w.className = 'code';
+  w.innerHTML = '<pre class="sql"></pre><button class="copy" type="button">Copy</button>';
+  w.querySelector('pre').innerHTML = hl(sql);
+  return w;
+}
+function table(res){
+  if (!res || !res.columns || !res.columns.length) return '<div class="tbl"><div class="empty">Statement ran with no rows returned.</div></div>';
+  if (!res.values.length) return '<div class="tbl"><table><thead><tr>'+res.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead></table><div class="empty">0 rows. No matches on the sample data.</div></div>';
+  return '<div class="tbl"><table><thead><tr>'+res.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
+    res.values.map(r=>'<tr>'+r.map(v=> v===null?'<td class="null">NULL</td>':'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+const rows = n => n + (n===1?' row':' rows');
+
+// Highlight static blocks
+document.querySelectorAll('pre.sql').forEach(p=>{ if(!p.closest('#qlist')){ p.innerHTML = hl(p.textContent); const b=document.createElement('button'); b.className='copy'; b.type='button'; b.textContent='Copy'; p.parentNode.appendChild(b);} });
+
+// Row counts tab
+$('#t-counts').innerHTML = table({columns:['table','rows'], values:D.tableCounts});
+
+// Queries
+const qlist = $('#qlist');
+D.queries.forEach(q=>{
+  const c = document.createElement('article'); c.className = 'card q'; c.dataset.search = (q.title+' '+q.sql+' '+q.notes.join(' ')).toLowerCase();
+  c.id = 'q'+q.n;
+  c.innerHTML = '<div class="qhead"><div class="qnum">'+q.n+'</div><div><h3>'+esc(q.title)+'</h3>'+(q.notes.length?'<p>'+esc(q.notes.join(' '))+'</p>':'')+'</div></div>'+
+    '<div class="qbody"><div class="sqlcol"><p class="reslabel">MySQL</p></div><div><p class="reslabel">Result · '+rows(q.result.values.length)+'</p>'+table(q.result)+'</div></div>'+
+    '<div class="qactions"><button class="btn ghost" type="button">Edit &amp; run in Query Console</button></div>';
+  c.querySelector('.sqlcol').appendChild(codeBlock(q.sql));
+  c.querySelector('.qactions .btn').onclick = () => toPlayground(q.sql);
+  qlist.appendChild(c);
+});
+$('#qfilter').addEventListener('input', e=>{
+  const t = e.target.value.trim().toLowerCase();
+  qlist.querySelectorAll('.q').forEach(c=> c.hidden = t && !c.dataset.search.includes(t));
+});
+
+// Views
+const vlist = $('#vlist');
+D.views.forEach(v=>{
+  const c = document.createElement('article'); c.className = 'card q';
+  c.innerHTML = '<div class="qhead"><div class="qnum">V'+v.title.match(/\d+/)[0]+'</div><div><h3>'+esc(v.title.replace(/^View \d+:\s*/,''))+'</h3><p><code>'+esc(v.name)+'</code></p></div></div>'+
+    '<div class="qbody"><div class="sqlcol"><p class="reslabel">MySQL</p></div><div><p class="reslabel">'+esc(v.sample)+' · '+rows(v.result.values.length)+'</p>'+table(v.result)+'</div></div>'+
+    '<div class="qactions"><button class="btn ghost" type="button">Query this view in Query Console</button></div>';
+  c.querySelector('.sqlcol').appendChild(codeBlock(v.sql));
+  c.querySelector('.qactions .btn').onclick = () => toPlayground(v.sample);
+  vlist.appendChild(c);
+});
+
+// Copy buttons
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.copy'); if(!b) return;
+  navigator.clipboard.writeText(b.parentNode.querySelector('pre').textContent).then(()=>{ b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy',1400); });
+});
+
+// Tabs
+document.querySelectorAll('.tab').forEach(t=> t.onclick = ()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected', x===t));
+  document.querySelectorAll('.tp').forEach(p=> p.hidden = p.id !== t.dataset.tab);
+});
+
+// Lightbox
+const lb = $('#lb');
+document.querySelectorAll('figure .img').forEach(f=> f.onclick = ()=>{ lb.querySelector('img').src = f.dataset.full; lb.querySelector('img').alt = f.querySelector('img').alt; lb.classList.add('on'); });
+lb.onclick = ()=> lb.classList.remove('on');
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') lb.classList.remove('on'); });
+
+// Playground
+let SQLp = null, db = null, setupText = null;
+const status = $('#pgstatus'), out = $('#pgout'), ta = $('#pgsql');
+function loadScript(src){ return new Promise((ok,bad)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>bad(new Error('Could not load '+src)); document.head.appendChild(s); }); }
+async function ensureDb(){
+  if (db) return db;
+  status.className='status'; status.textContent='Loading SQLite engine...';
+  if (!SQLp){ await loadScript('assets/sql-wasm.js'); SQLp = await initSqlJs({ locateFile: f => 'assets/'+f }); }
+  if (!setupText){ const r = await fetch('assets/sqlite-setup.sql'); if(!r.ok) throw new Error('Could not load database setup'); setupText = await r.text(); }
+  db = new SQLp.Database(); db.exec(setupText);
+  return db;
+}
+async function runPg(){
+  const sql = ta.value.trim(); if(!sql) return;
+  try{
+    await ensureDb();
+    const t0 = performance.now();
+    const res = db.exec(sql);
+    const ms = (performance.now()-t0).toFixed(1);
+    if (!res.length){ out.innerHTML = table(null); status.className='status'; status.textContent='Done in '+ms+' ms.'; return; }
+    out.innerHTML = res.map((r,i)=> (res.length>1?'<p class="reslabel">Result '+(i+1)+' · '+rows(r.values.length)+'</p>':'') + table(r)).join('');
+    status.className='status'; status.textContent = rows(res[res.length-1].values.length)+' · '+ms+' ms';
+  }catch(err){ out.innerHTML=''; status.className='status err'; status.textContent='Error: '+err.message; }
+}
+function toPlayground(sql){ ta.value = sql; document.getElementById('playground').scrollIntoView(); runPg(); }
+$('#pgrun').onclick = runPg;
+$('#pgreset').onclick = async ()=>{ if(db){ db.close(); db=null; } out.innerHTML=''; try{ await ensureDb(); status.className='status'; status.textContent='Database reset to the original sample data.'; }catch(e){ status.className='status err'; status.textContent='Error: '+e.message; } };
+ta.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key==='Enter'){ e.preventDefault(); runPg(); } });
+
+// Table chips
+const chips = $('#chips');
+const tchip = document.createElement('span'); tchip.className='status'; tchip.textContent='Tables:'; chips.appendChild(tchip);
+D.tableCounts.forEach(([t,n])=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.innerHTML=esc(t)+' <i>'+n+'</i>'; b.onclick=()=>{ ta.value='SELECT * FROM '+t+';'; runPg(); }; chips.appendChild(b); });
+})();
+</script>
+</body>
+</html>

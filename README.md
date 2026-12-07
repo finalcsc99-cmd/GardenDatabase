@@ -1,0 +1,57 @@
+# Garden Management System website
+
+**Purpose:** A public showcase site for Elizabeth's school database project (Garden Management System): ER and schema diagrams, the MySQL schema and data, all 16 search queries with results, 6 views, indexes, and an in-browser SQL playground. Hosted on Vercel. Navy and pink theme.
+
+**Status (2026-12-06, 10:57 PM ET): LIVE and PUBLIC at https://csc436-gardendatabase.vercel.app** (the link to share and submit).
+
+- Vercel account: `finalcsc99-3828`, team **CSCFinal** (`cscf-inal`), project **`csc436.gardendatabase`**. This folder is linked to it (`.vercel/`, `.env.local`; both are excluded from uploads).
+- Public: Vercel Authentication (Deployment Protection) was **turned off** for this project so anyone can view it without logging in. Turn it back on under Settings → Deployment Protection if ever needed.
+- The old temporary link `rapid-cypress-xmfhybe.tmp.now` is **dead (404)**. Don't use it.
+- Removed a broken domain `csc346.gardendatabase` (typo, no TLD) and the redirect that pointed the `.vercel.app` address at it.
+- The other project in the team, `garden_database` (GitHub `finalcsc99-cmd/GardenDatabase`, `gardendatabase.vercel.app`), shows a 404. Untouched.
+
+## Where things are
+| Path | What |
+|---|---|
+| `public/` | The deployed static site (Vercel serves this folder) |
+| `public/index.html` | **Generated**. Don't edit by hand; edit `build/template.html` |
+| `public/assets/` | Diagrams (`er.webp`, `schema.webp`), sql.js engine, `sqlite-setup.sql` |
+| `public/files/` | Original uploads: `Garden_Management_SQL_base.sql`, `Garden_management_SQL_queries.txt` |
+| `build/build.js` | Parses queries/views from the .sql, runs them in SQLite, fills in results |
+| `build/template.html` | Page layout, styles (navy/pink colors in `:root`), playground JS |
+| `build/sqlite-setup.sql` | SQLite translation of the MySQL script (used by the playground and the build) |
+| `vercel.json` | Static site, output dir `public`, no build step on Vercel |
+
+Source uploads: `~/docs/.uploads/20261206-220320-*`.
+
+## Decisions
+- Queries are taken from the **.sql file**, because query 14 in the .txt joins on `HARVEST.p_ID`, which doesn't exist. The .sql version (`p.product_id = h.plant_product_id`) works.
+- The playground uses SQLite (sql.js) in the browser: no server, no DB password, nothing saved. The page notes the MySQL-to-SQLite differences (`CONCAT`, `GROUP_CONCAT ... SEPARATOR`, inline FK, no `USE`/`SHOW`/`EXPLAIN`).
+- The diagrams are posted as uploaded. They still show HORTICULTURE / TRAINING tables that aren't in the SQL.
+- The sample data is fictional, so it's fine to publish.
+
+## How to update / deploy
+```sh
+cd ~/projects/garden-management-site/build
+npm install          # first time only (installs sql.js for the build)
+node build.js        # regenerates public/index.html; prints row counts per query
+cd ..
+vercel whoami        # should say finalcsc99-3828; if not: vercel login
+vercel deploy --prod # deploys to https://csc436-gardendatabase.vercel.app
+```
+Vercel CLI is installed at `~/.local/bin/vercel` (v68.6.0; installed with `npm install -g --prefix ~/.local vercel@latest`).
+
+If you change the .sql file, update `build/sqlite-setup.sql` to match, then rebuild.
+
+## Next steps / open questions
+- [x] Claim, log in, deploy to `csc436-gardendatabase.vercel.app`, make it public
+- [ ] Optional: delete or fix the unused `garden_database` project
+- [ ] Optional: add course number to the hero (`build/template.html`)
+- [ ] Optional: update the diagrams to match the final SQL (remove the horticulture tables, stall_id key)
+
+## Log
+- 2026-12-06 10:57 PM: Renamed "playground" to **Query Console** on the page. Logged in to the CLI, linked the project, deployed to csc436-gardendatabase.vercel.app, removed the broken domain and redirect, disabled Vercel Authentication. Verified public access and the console.
+- 2026-12-06 10:36 PM: Elizabeth claimed the deployment. `.tmp.now` link confirmed live (HTTP 200). `csc436.gardendatabase.vercel.app` doesn't resolve properly (TLS error).
+- 2026-12-06: `vercel login` device flow didn't work for the user, so deployed with `vercel deploy --temporary`. Live checks passed (all assets 200, playground OK).
+- 2026-12-06: Added team (Elizabeth Willard, Matthew Tibbitts, Zack Mongeau) to hero + footer.
+- 2026-12-06: Installed Vercel CLI. Built site (navy/pink), verified all 16 queries + 6 views in SQLite and tested the playground in headless Chromium (no errors).
