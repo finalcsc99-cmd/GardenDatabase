@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Garden areas | Garden Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mulish:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/garden-pages/css/base.css">
+  <link rel="stylesheet" href="/garden-pages/css/gardens.css">
+</head>
+<body class="theme-gardens">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="gm-nav">
+    <div class="gm-container gm-nav__inner">
+      <a class="gm-nav__brand" href="gardens.html">Garden Management</a>
+      <nav aria-label="Main">
+        <ul class="gm-nav__links">
+          <li><a href="/">Overview</a></li>
+          <li><a href="gardens.html" aria-current="page">Gardens</a></li>
+          <li><a href="markets.html">Markets</a></li>
+          <li><a href="workers.html">Workers</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="gm-container">
+      <header class="page-head">
+        <h1>Garden areas</h1>
+        <p>See which plant species grow in each plot, when they grow, and what they need.</p>
+      </header>
+
+      <section class="filters" aria-label="Filter garden areas">
+        <div class="field">
+          <label for="plot-search">Search plants</label>
+          <input id="plot-search" type="search" placeholder="Tomato, Ocimum, herb" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="plot-area">Garden area</label>
+          <select id="plot-area">
+            <option value="all">All areas</option>
+          </select>
+        </div>
+        <div class="field" role="group" aria-labelledby="season-label">
+          <span class="field__label" id="season-label">Active season</span>
+          <div class="chips" id="season-chips"></div>
+        </div>
+        <div class="field" role="group" aria-labelledby="category-label">
+          <span class="field__label" id="category-label">Plant type</span>
+          <div class="chips" id="category-chips"></div>
+        </div>
+      </section>
+
+      <p class="result-count" id="result-count" aria-live="polite"></p>
+
+      <div class="plot-grid" id="plot-grid">
+        <noscript><div class="state-message"><p>This page needs JavaScript to show the garden areas.</p></div></noscript>
+      </div>
+    </div>
+  </main>
+
+  <script src="/garden-pages/js/data.js"></script>
+  <script src="/garden-pages/js/common.js"></script>
+  <script src="/garden-pages/js/gardens.js"></script>
+</body>
+</html>

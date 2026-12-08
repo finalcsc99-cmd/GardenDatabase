@@ -1,0 +1,399 @@
+/*
+ * workers.css
+ * Theme: businesslike. Neutral grey page, white panels with thin borders,
+ * navy headings, tabular numbers, no decoration.
+ */
+
+.theme-workers {
+  --font-display: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --container: 1180px;
+
+  --ink: #1a2430;
+  --muted: #5b6776;
+  --card: #ffffff;
+  --line: #d3d9e0;
+  --line-soft: #e6eaef;
+  --navy: #17304f;
+  --blue: #1f5fa8;
+  --blue-tint: #e4eefa;
+  --amber-bg: #fdf3dc;
+  --amber-ink: #7a4f00;
+  --focus: #1f5fa8;
+
+  --nav-bg: #17304f;
+  --nav-fg: #ffffff;
+  --nav-border: #17304f;
+  --nav-hover-bg: rgba(255, 255, 255, 0.12);
+  --nav-current-bg: #ffffff;
+  --nav-current-fg: #17304f;
+  --nav-radius: 4px;
+
+  --page-bg: #eceff3;
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-workers .gm-nav__brand {
+  font-weight: 600;
+}
+
+.page {
+  padding-block: 2rem 4rem;
+}
+
+/* ---------- Page heading ---------- */
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-head h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+.page-head p {
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.field select {
+  min-width: 12rem;
+  padding: 0.45rem 0.6rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.btn {
+  padding: 0.45rem 0.9rem;
+  background: #fff;
+  border: 1px solid var(--navy);
+  border-radius: 4px;
+  font-weight: 500;
+  color: var(--navy);
+}
+
+.btn:hover {
+  background: var(--blue-tint);
+}
+
+.btn--small {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+/* ---------- Layout ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel__head h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.panel__head p {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.panel__body {
+  padding: 1rem 1.1rem;
+}
+
+/* ---------- Details list ---------- */
+
+.details {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.details dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.details dd {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.details ul {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.salary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ---------- Weekly schedule ---------- */
+
+.week {
+  display: grid;
+  gap: 0;
+}
+
+.day-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 11rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 1.1rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.day-row:last-child {
+  border-bottom: 0;
+}
+
+.day-row.is-today {
+  background: var(--blue-tint);
+}
+
+.day-row__name {
+  font-weight: 500;
+}
+
+.today-tag {
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  background: var(--blue);
+  color: #fff;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.day-row__time {
+  text-align: right;
+}
+
+.day-row__time.is-off {
+  color: var(--muted);
+}
+
+.track {
+  position: relative;
+  height: 1.1rem;
+  background-image: linear-gradient(to right, var(--line-soft) 1px, transparent 1px);
+  background-size: calc(100% / var(--ticks, 7)) 100%;
+  border-right: 1px solid var(--line-soft);
+}
+
+.track .bar {
+  position: absolute;
+  top: 0.15rem;
+  bottom: 0.15rem;
+  background: var(--navy);
+  border-radius: 2px;
+}
+
+.day-row--axis {
+  padding-block: 0.4rem;
+  background: #f7f9fb;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.axis {
+  position: relative;
+  height: 1rem;
+}
+
+.axis span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.axis span:first-child {
+  transform: none;
+}
+
+.week-summary {
+  padding: 0.85rem 1.1rem;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
+
+/* ---------- Tables ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 0.65rem 1.1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+}
+
+.table thead th {
+  background: #f7f9fb;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.table tbody th {
+  font-weight: 500;
+}
+
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table .muted,
+.muted {
+  color: var(--muted);
+}
+
+.status {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.status--short {
+  background: var(--amber-bg);
+  color: var(--amber-ink);
+}
+
+.status--ok {
+  background: var(--blue-tint);
+  color: var(--navy);
+}
+
+.empty {
+  padding: 1rem 1.1rem;
+  color: var(--muted);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Show the schedule and assignments before personal details on small screens. */
+  .layout > .stack:last-child {
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .day-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'name time'
+      'track track';
+    row-gap: 0.4rem;
+  }
+
+  .day-row__name { grid-area: name; }
+  .day-row__time { grid-area: time; }
+  .day-row .track,
+  .day-row .axis { grid-area: track; }
+  .axis span:nth-child(even) { display: none; }
+  .day-row--axis > :first-child { display: none; }
+  .day-row--axis > :last-child { display: none; }
+}
+
+/* ---------- Print ---------- */
+
+@media print {
+  .gm-nav,
+  .skip-link,
+  .page-actions,
+  .btn {
+    display: none !important;
+  }
+
+  .theme-workers {
+    background: #fff;
+  }
+
+  .panel {
+    break-inside: avoid;
+  }
+
+  .panel--personal {
+    display: none !important;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

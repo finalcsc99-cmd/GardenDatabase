@@ -30,6 +30,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
+PAGES = ROOT / "pages"
 BASE_SQL = PUBLIC / "files" / "Garden_Management_SQL_base.sql"
 
 CFG = {
@@ -113,6 +114,11 @@ def index():
 @app.get("/app")
 def app_page():
     return send_from_directory(PUBLIC, "app.html")
+
+
+@app.get("/garden-pages/<path:filename>")
+def garden_pages(filename):
+    return send_from_directory(PAGES, filename)
 
 
 @app.get("/api/health")
