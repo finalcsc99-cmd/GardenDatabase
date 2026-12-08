@@ -2,7 +2,7 @@
 
 **Purpose:** A public showcase site for Elizabeth's school database project (Garden Management System): ER and schema diagrams, the MySQL schema and data, all 16 search queries with results, 6 views, indexes, and an in-browser SQL playground. Hosted on Vercel. Navy and pink theme.
 
-**Status (2026-12-06, 10:57 PM ET): LIVE and PUBLIC at https://csc436-gardendatabase.vercel.app** (the link to share and submit).
+**Status (2026-12-07): LIVE and PUBLIC at https://csc436-gardendatabase.vercel.app** (green theme live; shared-database Save button in PR #3, not live yet) (the link to share and submit).
 
 - Vercel account: `finalcsc99-3828`, team **CSCFinal** (`cscf-inal`), project **`csc436.gardendatabase`**. This folder is linked to it (`.vercel/`, `.env.local`; both are excluded from uploads).
 - Public: Vercel Authentication (Deployment Protection) was **turned off** for this project so anyone can view it without logging in. Turn it back on under Settings → Deployment Protection if ever needed.
@@ -66,11 +66,18 @@ If you change the .sql file, update `build/sqlite-setup.sql` to match, then rebu
 - [ ] Optional: add course number to the hero (`build/template.html`)
 - [ ] Optional: update the diagrams to match the final SQL (remove the horticulture tables, stall_id key)
 
+## Shared database (Save button)
+- `/app` has **Save to shared database / Load shared version / Undo last save**. Saving uploads the browser's SQLite copy; everyone who opens the site loads that version. Gardens/Markets/Workers show the same data (same browser copy). Saving is only in `/app`.
+- Server: `api/shared-db.js` (Vercel Function) + private Vercel Blob store `garden-shared-db` (team CSCFinal). Keeps the last 20 versions for Undo. `GET /api/shared-db?info=1` shows status.
+- Team passcode: Vercel env `SHARED_DB_PASSCODE` (hidden secret, production + preview). Source: `~/.config/opencode/secrets/garden-shared-db.env` (Secrets page card `garden-shared-db`). To change it, see the `garden-shared-db` skill, then redeploy.
+- Limits: last save wins; SQLite, not MySQL. Local `server/app.py` mode doesn't use it.
+
 ## GitHub
 - Code repo: https://github.com/finalcsc99-cmd/GardenDatabase (`main`). This folder is a git repo; push with the `github-garden` skill (token in `~/.config/opencode/secrets/github-garden.env`, entered on the Secrets page).
 - The live site is NOT deployed from GitHub. Deploy with `vercel deploy --prod`. Pushes to the repo trigger the separate Vercel project `garden_database`.
 
 ## Log
+- 2026-12-07: Deployed PR #2 (green theme + pink accents; Gardens/Markets/Workers on Vercel via in-browser SQLite) to production. Built the shared database (PR #3): Blob store `garden-shared-db` created, `SHARED_DB_PASSCODE` set in Vercel; tested on preview.
 - 2026-12-07: Deployed merged PR #1 to production (https://csc436-gardendatabase.vercel.app, `/app` in browser mode). Verified main page, Query Console and `/app`.
 - 2026-12-07: Merged PR #1 (Zack Mongeau + Matthew Tibbitts): Garden Manager app at `/app`, local Flask/MySQL server (`server/`), Gardens/Markets/Workers pages (`pages/`, local server only).
 - 2026-12-06 ~11:25 PM: Pushed site code to GitHub (commit fa51ef8). Side effect: the 4 originally uploaded files at the repo root were moved into `public/` (`public/files/`, `public/assets/`) with identical content, not left in place.

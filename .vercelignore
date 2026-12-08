@@ -3,3 +3,4 @@ build/package-lock.json
 README.md
 .env.local
 .vercel
+node_modules

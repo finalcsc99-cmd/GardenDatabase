@@ -1,0 +1,9 @@
+{
+  "name": "garden-management-site",
+  "private": true,
+  "description": "Garden Management System website. Static site in public/, shared-database function in api/.",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
