@@ -9,8 +9,10 @@ const initSqlJs = require('sql.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const PUB = path.join(ROOT, 'public');
-const baseSql = fs.readFileSync(path.join(PUB, 'files/Garden_Management_SQL_base.sql'), 'utf8');
-const setupSql = fs.readFileSync(path.join(__dirname, 'sqlite-setup.sql'), 'utf8');
+// Normalise Windows (CRLF) line endings so the section markers below always match.
+const readText = p => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+const baseSql = readText(path.join(PUB, 'files/Garden_Management_SQL_base.sql'));
+const setupSql = readText(path.join(__dirname, 'sqlite-setup.sql'));
 fs.copyFileSync(path.join(__dirname, 'sqlite-setup.sql'), path.join(PUB, 'assets/sqlite-setup.sql'));
 
 function section(start, end) {
@@ -76,7 +78,9 @@ const viewSamples = [...viewSql.matchAll(/^SELECT \* FROM v_[^\n]*;$/gm)].map(x 
 
   const tpl = fs.readFileSync(path.join(__dirname, 'template.html'), 'utf8');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const green = readText(path.join(__dirname, 'green-theme.css'));
   const html = tpl
+    .replace('{{GREEN_THEME}}', green)
     .replace('{{SCHEMA_SQL}}', esc(schemaSql))
     .replace('{{DATA_SQL}}', esc(dataSql))
     .replace('{{INDEX_SQL}}', esc(indexSql))
@@ -86,5 +90,15 @@ const viewSamples = [...viewSql.matchAll(/^SELECT \* FROM v_[^\n]*;$/gm)].map(x 
     .replace('{{INDEX_COUNT}}', (indexSql.match(/CREATE INDEX/g) || []).length)
     .replace('{{DATA_JSON}}', JSON.stringify({ queries, views, tableCounts }).replace(/</g, '\\u003c'));
   fs.writeFileSync(path.join(PUB, 'index.html'), html);
+  const appPath = path.join(PUB, 'app.html');
+  let app = fs.readFileSync(appPath, 'utf8');
+  const START = '/* green-theme:start */', END = '/* green-theme:end */';
+  const block = START + '\n' + green + '\n' + END;
+  if (app.includes(START)) app = app.slice(0, app.indexOf(START)) + block + app.slice(app.indexOf(END) + END.length);
+  else app = app.replace('</style>', block + '\n</style>');
+  const FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mulish:wght@400;600;700&display=swap">';
+  if (!app.includes('family=Fraunces')) app = app.replace('<title>', FONTS + '\n<title>');
+  fs.writeFileSync(appPath, app);
+  console.log('Updated public/app.html theme');
   console.log('Wrote public/index.html');
 })().catch(e => { console.error(e); process.exit(1); });

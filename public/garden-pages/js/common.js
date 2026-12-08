@@ -95,7 +95,10 @@
         const data = await opts.load();
         const json = JSON.stringify(data);
         errorShown = false;
-        setStatus('ok', 'Live from MySQL. Last checked ' + new Date().toLocaleTimeString('en-US'));
+        const mode = window.GardenData && GardenData.getMode ? await GardenData.getMode() : 'mysql';
+        setStatus('ok', (mode === 'browser'
+          ? 'Your browser copy of the database (shared with the Garden Manager app). Last checked '
+          : 'Live from MySQL. Last checked ') + new Date().toLocaleTimeString('en-US'));
         if (force || json !== lastJSON) {
           if (force || !(opts.isBusy && opts.isBusy())) {
             lastJSON = json;
@@ -131,7 +134,7 @@
       if (!document.hidden) tick(false);
     });
 
-    setStatus('connecting', 'Connecting to MySQL...');
+    setStatus('connecting', 'Connecting to the database...');
     tick(true).then(loop);
 
     return {

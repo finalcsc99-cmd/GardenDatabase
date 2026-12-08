@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1533'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff6fa8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mulish:wght@400;600;700&display=swap">
 <title>Garden Manager — Garden Management System</title>
 <style>
 :root{
@@ -95,6 +96,69 @@ textarea{width:100%;min-height:150px;font-family:var(--mono);font-size:14px;resi
 .toast{position:fixed;right:18px;bottom:18px;background:var(--navy-700);border:1px solid var(--pink-500);padding:10px 16px;border-radius:10px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60;max-width:420px}
 .toast.on{opacity:1;transform:none}
 .toast.bad{border-color:var(--red)}
+/* green-theme:start */
+/* green-theme.css
+ * Green "Gardens" look (foliage background, Fraunces headings, Mulish text)
+ * with a little pink, matching public/garden-pages. build.js inlines this into
+ * the main page and public/app.html after their original styles.
+ */
+:root{
+  --navy-950:#0d1f15; --navy-900:#12291b; --navy-800:#183a25; --navy-700:#1f4d2f; --navy-600:#2f6b3f;
+  --pink-500:#f06d9c; --pink-400:#f48bb2; --pink-300:#f7a8c6; --pink-100:#ffe1ec;
+  --text:#f1f6ec; --muted:#c4d7bd; --line:#2f5c3d;
+  --leaf:#2f6b3f; --leaf-dark:#1f4d2f; --card-pale:#f4f7ef;
+}
+body{
+  font-family:'Mulish',system-ui,-apple-system,"Segoe UI",sans-serif;
+  background-color:#12291b;
+  background-image:url('/garden-pages/assets/foliage.svg'),radial-gradient(ellipse at 15% 0%,#21502f 0%,rgba(33,80,47,0) 55%),linear-gradient(#12291b,#0d1f15);
+  background-size:600px 600px,auto,auto;
+  background-attachment:fixed;
+}
+h1,h2,h3,figcaption b{font-family:'Fraunces',Georgia,'Times New Roman',serif}
+
+/* Top bars: dark green glass, thin pink line */
+nav:not(.pages),body>header:not(.hero){background:rgba(14,32,22,.92)!important;backdrop-filter:blur(6px);border-bottom:2px solid var(--pink-500)!important}
+nav .brand,header .brand{font-family:'Fraunces',Georgia,serif;color:var(--text)!important}
+nav .brand span,header .brand span{color:var(--pink-500)!important}
+nav a.l:hover{color:var(--pink-300)}
+
+/* Main page hero sits on the foliage */
+header.hero{background:linear-gradient(160deg,rgba(13,31,21,.55),rgba(31,77,47,.35))!important;border-bottom:3px solid var(--pink-500)}
+
+/* Cards: deep green, soft shadow */
+.card,.stat,.entry,aside{background:rgba(24,58,37,.94)!important}
+.card,.stat{border-color:var(--line);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+aside{border-right-color:var(--line)}
+pre,pre.sql,textarea,.pg textarea{background:#0b1a11!important}
+
+/* Buttons: pale green, pink on hover */
+.btn{background:var(--card-pale);color:var(--leaf-dark)}
+.btn:hover{background:var(--pink-100);color:#8a1f4a}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--pink-500)}
+.btn.ghost:hover{background:rgba(240,109,156,.14);color:var(--text)}
+
+/* Less pink, more green: keep pink as an accent only */
+.qnum{background:linear-gradient(135deg,var(--leaf),var(--leaf-dark));color:#fff}
+.tab[aria-selected="true"]{background:var(--card-pale);color:var(--leaf-dark);border-color:var(--card-pale)}
+.reslabel,aside h4{color:var(--muted)}
+th{background:var(--navy-700)!important;color:var(--text)!important}
+.chip{background:var(--navy-700);color:var(--text)}
+.chip:hover{border-color:var(--pink-500)}
+.stat b{color:var(--pink-400)}
+aside button.on{background:var(--navy-700);color:#fff;box-shadow:inset 3px 0 0 var(--pink-500)}
+.copy{background:var(--navy-700);color:var(--text)}
+.copy:hover{border-color:var(--pink-500)}
+figure .img:hover{border-color:var(--pink-500)}
+
+/* /app: keep Edit/Delete visible on narrow screens */
+td.act{position:sticky;right:0;background:var(--navy-800)}
+.log h3 .status,.status{font-family:'Mulish',system-ui,sans-serif}
+header .pages{display:flex;gap:4px}
+header .pages a{color:var(--text);text-decoration:none;font-weight:600;font-size:.9rem;padding:5px 12px;border-radius:999px}
+header .pages a:hover{background:rgba(255,255,255,.1);color:var(--pink-300)}
+
+/* green-theme:end */
 </style>
 </head>
 <body>
@@ -102,6 +166,7 @@ textarea{width:100%;min-height:150px;font-family:var(--mono);font-size:14px;resi
   <a class="brand" href="./">Garden<span>Manager</span></a>
   <div class="mode" id="mode"><span class="dot"></span><span id="modetext">Connecting…</span></div>
   <span class="sp"></span>
+  <nav class="pages" aria-label="Pages"><a href="/garden-pages/html/gardens.html">Gardens</a><a href="/garden-pages/html/markets.html">Markets</a><a href="/garden-pages/html/workers.html">Workers</a></nav>
   <button class="btn ghost sm" id="resetBtn" type="button">Reset database</button>
   <a class="btn ghost sm" href="./">Overview</a>
 </header>

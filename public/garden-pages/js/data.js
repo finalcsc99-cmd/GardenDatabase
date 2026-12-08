@@ -39,7 +39,40 @@
 
   /* ---------- Talking to the server ---------- */
 
+  /*
+   * Which database the pages use, decided once per page load:
+   *   'mysql'   - server/app.py answered /api/health (local laptop with MySQL)
+   *   'browser' - no server (e.g. the public Vercel site): browser-db.js runs the
+   *               same SQL on an in-browser SQLite copy shared with /app.
+   * Add ?mode=browser to the URL to force browser mode.
+   */
+  let modePromise = null;
+
+  function detectMode() {
+    if (modePromise) return modePromise;
+    modePromise = (async function () {
+      if (/[?&]mode=browser\b/.test(location.search) || !window.GardenBrowserDB) {
+        return window.GardenBrowserDB ? 'browser' : 'mysql';
+      }
+      try {
+        const ctl = new AbortController();
+        const timer = setTimeout(function () { ctl.abort(); }, 2500);
+        const res = await fetch('/api/health', { signal: ctl.signal, cache: 'no-store' });
+        clearTimeout(timer);
+        if (res.ok && /json/.test(res.headers.get('content-type') || '')) {
+          const j = await res.json();
+          if (j.ok) return 'mysql';
+        }
+      } catch (err) { /* no server */ }
+      return 'browser';
+    })();
+    return modePromise;
+  }
+
   async function sql(statement, params) {
+    if ((await detectMode()) === 'browser') {
+      return window.GardenBrowserDB.query(statement, params || null);
+    }
     let res;
     try {
       res = await fetch(API_URL, {
@@ -401,6 +434,7 @@
   }
 
   window.GardenData = {
+    getMode: detectMode,
     UNITS: UNITS,
     EDITING: EDITING,
     getPlots: getPlots,
