@@ -1,7 +1,7 @@
 // POST /api/reset - rebuild garden_management_system from the project's MySQL script.
 // Needs the team passcode (header x-passcode). Runs public/files/Garden_Management_SQL_base.sql:
 // DROP/CREATE SCHEMA, tables, sample data, indexes and views (the SELECT/SHOW/EXPLAIN
-// lines in the script run too and are ignored).
+// lines in the script run too and are ignored). The DCL section at the end is skipped.
 const fs = require('node:fs');
 const path = require('node:path');
 const mysql = require('mysql2/promise');
@@ -20,7 +20,8 @@ module.exports = async function handler(req, res) {
 
   let conn;
   try {
-    const stmts = splitSql(fs.readFileSync(SCRIPT, 'utf8'));
+    // Stop before the DCL section: roles and users are created by hand, not by Reset.
+    const stmts = splitSql(fs.readFileSync(SCRIPT, 'utf8').split('## Access control (DCL)')[0]);
     conn = await mysql.createConnection({
       host: process.env.MYSQL_HOST,
       port: Number(process.env.MYSQL_PORT || 4000),
