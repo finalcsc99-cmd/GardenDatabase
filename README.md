@@ -19,6 +19,7 @@
   python server/app.py --init   # first time: builds the database from the project .sql (asks for the MySQL password)
   python server/app.py          # later runs; open http://localhost:5000/app
   ```
+  The Gardens, Markets and Workers pages are also served by Flask at `/garden-pages/html/gardens.html`, `/garden-pages/html/markets.html` and `/garden-pages/html/workers.html`. The Overview page links to them when opened on localhost, and each page links back to Overview. The Workers page polls MySQL for changes and saves added or removed phone numbers and addresses directly to the database.
 - **Browser mode**: anywhere else (e.g. the Vercel site). A SQLite copy runs in the browser tab and is saved in localStorage. **Reset database** restores the sample data. Add `?mode=browser` to force this mode.
 
 ## Where things are
@@ -32,6 +33,11 @@
 | `build/template.html` | Page layout, styles (navy/pink colors in `:root`), playground JS |
 | `build/sqlite-setup.sql` | SQLite translation of the MySQL script (used by the playground and the build) |
 | `vercel.json` | Static site, output dir `public`, no build step on Vercel |
+| `pages/html/` | Gardens, Markets and Workers pages |
+| `pages/css/` | Shared and page-specific stylesheets |
+| `pages/js/` | Shared database and live-update code, plus page scripts |
+| `pages/assets/` | Page-specific image and SVG assets |
+| `pages/text/` | Supporting text files |
 
 Source uploads: `~/docs/.uploads/20261206-220320-*`.
 

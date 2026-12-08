@@ -1,0 +1,1 @@
+This archive note is obsolete. All current page files are present in the html, css, js, assets, and text folders.
