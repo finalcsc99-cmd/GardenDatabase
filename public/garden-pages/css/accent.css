@@ -1,0 +1,175 @@
+/*
+ * accent.css
+ * Loaded after each page theme. Gives all three pages the same green
+ * "Gardens" look (foliage background, pale cards, Fraunces headings) plus a
+ * little pink: the brand word, the current nav item, a line under the nav,
+ * selected filter chips, and the Workers "today" marker.
+ *
+ * The original page themes (markets.css, workers.css) are left as they were;
+ * remove this file's <link> to get them back.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mulish:wght@400;600;700&display=swap');
+
+body {
+  --pink: #f06d9c;
+  --pink-soft: #ffd3e2;
+  --pink-ink: #8a1f4a;
+}
+
+/* ---------- Same green foliage look on every page ---------- */
+
+.theme-gardens,
+.theme-markets,
+.theme-workers {
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Mulish', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ink: #1b2a20;
+  --muted: #55665a;
+  --card: #f4f7ef;
+  --focus: #f4d36a;
+
+  --nav-bg: rgba(14, 32, 22, 0.92);
+  --nav-fg: #e8f0e2;
+  --nav-border: var(--pink);
+  --nav-hover-bg: rgba(255, 255, 255, 0.1);
+  --nav-current-bg: var(--pink-soft);
+  --nav-current-fg: var(--pink-ink);
+  --nav-radius: 999px;
+
+  --page-bg: #12291b;
+  background-color: #12291b;
+  background-image:
+    url('../assets/foliage.svg'),
+    radial-gradient(ellipse at 15% 0%, #21502f 0%, rgba(33, 80, 47, 0) 55%),
+    linear-gradient(#12291b, #0d1f15);
+  background-size: 600px 600px, auto, auto;
+  background-attachment: fixed;
+  font-variant-numeric: normal;
+}
+
+.gm-nav {
+  border-bottom-width: 2px;
+  backdrop-filter: blur(6px);
+}
+
+.gm-nav__brand .gm-nav__pink {
+  color: var(--pink);
+}
+
+/* Headings and counts sit on the dark foliage, so they need light text. */
+.theme-markets .page-head h1,
+.theme-workers .page-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+  font-weight: 700;
+  color: #f1f6ec;
+}
+
+.theme-markets .page-head p,
+.theme-workers .page-head p,
+.theme-markets .result-count {
+  color: #c4d7bd;
+}
+
+.theme-markets .result-count {
+  font-weight: 700;
+  color: #f1f6ec;
+}
+
+/* ---------- Markets: green awnings, filters on a pale card ---------- */
+
+.theme-markets {
+  --line: #d3ddc8;
+  --awning: #1f4d2f;
+  --awning-soft: #e1ecd8;
+  --stock: #2f6b3f;
+  --stock-track: #e1ecd8;
+  --match: var(--pink-soft);
+}
+
+.theme-markets .toolbar {
+  padding: 1.1rem 1.25rem;
+  background: rgba(244, 247, 239, 0.97);
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+.theme-markets .stall,
+.theme-markets .panel {
+  background: var(--card);
+  border: 0;
+  border-radius: 6px 6px 14px 14px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.theme-markets .stall__name,
+.theme-markets .panel h2 {
+  font-family: var(--font-display);
+}
+
+/* ---------- Workers: green panels ---------- */
+
+.theme-workers {
+  --line: #d3ddc8;
+  --line-soft: #e4ebdc;
+  --navy: #1f4d2f;
+  --blue: #2f6b3f;
+  --blue-tint: #e1ecd8;
+  --card: #f4f7ef;
+}
+
+.theme-workers .panel {
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.theme-workers .panel__head h2 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.theme-workers .field label {
+  color: #c4d7bd;
+}
+
+.theme-workers .btn {
+  border-radius: 999px;
+}
+
+.theme-workers .table thead th,
+.theme-workers .day-row--axis {
+  background: #e9f0e2;
+}
+
+/* ---------- A little pink ---------- */
+
+.chip[aria-pressed="true"] {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #fff;
+}
+
+.chip:hover {
+  border-color: var(--pink);
+}
+
+.today-tag {
+  background: var(--pink);
+}
+
+.theme-workers .day-row.is-today {
+  background: #fdeef4;
+  box-shadow: inset 3px 0 0 var(--pink);
+}
+
+.plot__area svg,
+.plot__area {
+  color: #2f6b3f;
+}
+
+.plot:hover,
+.stall:hover {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28), 0 0 0 2px var(--pink);
+}

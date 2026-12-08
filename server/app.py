@@ -30,7 +30,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
-PAGES = ROOT / "pages"
+PAGES = PUBLIC / "garden-pages"
 BASE_SQL = PUBLIC / "files" / "Garden_Management_SQL_base.sql"
 
 CFG = {
