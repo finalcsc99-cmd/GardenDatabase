@@ -12,7 +12,7 @@ ORDER BY colloquial_name;
 -- sunlight is stored as text, not a number.
 SELECT plant_ID, colloquial_name, elevation, precipitation, sunlight
 FROM PLANT
-WHERE LOWER(sunlight) = 'full sun'
+WHERE sunlight = 'Full sun'
   AND precipitation >= 700
 ORDER BY precipitation DESC;
 
@@ -126,7 +126,7 @@ SELECT p.plant_ID, p.colloquial_name,
        h.plant_product_id, h.plant_product_name,
        h.harvested_amount
 FROM PLANT AS p
-JOIN HARVEST AS h ON p.plant_ID = h.p_ID
+JOIN HARVEST AS h ON p.product_id = h.plant_product_id
 WHERE LOWER(p.colloquial_name) LIKE '%tomato%'
 ORDER BY h.plant_product_name;
 

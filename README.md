@@ -74,6 +74,9 @@ The site runs on a real online MySQL-compatible database: **TiDB Cloud Starter**
 - Workbench: host `gateway01.ap-northeast-1.prod.aws.tidbcloud.com`, port 4000, SSL = Require, user `<prefix>.garden_ro` (read-only) or the admin user. Running the `.sql` file there resets all data (it starts with DROP SCHEMA); only the admin user can run it.
 - Credentials: Secrets card **garden-mysql** (`~/.config/opencode/secrets/garden-mysql.env`), Vercel env `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_RW_USER`, `MYSQL_RW_PASSWORD`, `MYSQL_RO_USER`, `MYSQL_RO_PASSWORD` (hidden). Changing them needs a redeploy.
 - Don't press Reset during the demo while other pages are open: for a few seconds the tables don't exist and those pages show errors.
+- The `.sql` file ends with an **Access control (DCL)** section (roles `garden_viewer`/`garden_editor`, example user `garden_demo`, GRANT/REVOKE). Reset (`api/reset.js`, `server/app.py`) stops before it; run it by hand as an admin if needed.
+- TiDB global `tidb_enable_check_constraint = ON` (set 2026-12-08) so the CHECK constraints are enforced like MySQL 8.
+- Corrected project document, fixed `.sql`/`.txt` and screenshots: `deliverables/` (not deployed).
 - Fallback: if `api/health` fails the pages use the in-browser SQLite copy (and the old shared Save/Load/Undo). Add `?mode=browser` to force it.
 
 ## Shared database (Save button)
@@ -87,6 +90,8 @@ The site runs on a real online MySQL-compatible database: **TiDB Cloud Starter**
 - The live site is NOT deployed from GitHub. Deploy with `vercel deploy --prod`. Pushes to the repo trigger the separate Vercel project `garden_database`.
 
 ## Log
+- 2026-12-08 ~5 PM: SQL fixes (PR #5): DCL section, query 2 index-friendly, query 14 in .txt fixed, roster view one row per gardener, CHECK constraints (enforcement turned on in TiDB), removed leftover #drop lines; Reset skips DCL. Corrected project document in `deliverables/`. Live DB reloaded from the new file.
+- 2026-12-08 ~1:45 PM: PR #4 merged and deployed to production; verified live (Live MySQL, passcode, /tables, Markets, reset).
 - 2026-12-08: Live MySQL on TiDB Cloud Starter (PR #4, branch `live-mysql`): loaded the .sql file, read-only user, Vercel env vars, api/query|health|reset, passcode on changes, `/tables` live table view. Tested on preview 93bh4k5ns (reads, passcode cancel/wrong/right, edits in /app + Markets, /tables highlight, reset). Database reset to sample data afterwards.
 - 2026-12-08 ~12:05 AM: Merged PR #3 and deployed to production. Verified Save/Load/Undo buttons, passcode prompt, wrong passcode rejected, no page errors. Shared copy holds the clean sample data.
 - 2026-12-07: Deployed PR #2 (green theme + pink accents; Gardens/Markets/Workers on Vercel via in-browser SQLite) to production. Built the shared database (PR #3): Blob store `garden-shared-db` created, `SHARED_DB_PASSCODE` set in Vercel; tested on preview.

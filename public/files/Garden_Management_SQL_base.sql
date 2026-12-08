@@ -19,7 +19,9 @@ CREATE TABLE PLANT
   precipitation INT,
   sunlight VARCHAR(30),
   num_harvests INT,
-  PRIMARY KEY (plant_ID)
+  PRIMARY KEY (plant_ID),
+  CHECK (num_harvests >= 0),
+  CHECK (precipitation >= 0)
 );
 
 CREATE TABLE HARVEST
@@ -27,7 +29,8 @@ CREATE TABLE HARVEST
 	plant_product_id INT,
     plant_product_name VARCHAR(100),
     harvested_amount INT,
-    PRIMARY KEY (plant_product_id)
+    PRIMARY KEY (plant_product_id),
+    CHECK (harvested_amount >= 0)
 );
 
 ALTER TABLE PLANT ADD COLUMN product_id INT;
@@ -46,7 +49,6 @@ CREATE TABLE MARKET_STALLS
   zip VARCHAR(10),
   PRIMARY KEY (stall_id)
 );
-#drop table MARKET_STALLS;
 
 CREATE TABLE STALL_INVENTORY
 (
@@ -55,11 +57,10 @@ CREATE TABLE STALL_INVENTORY
     amount INT,
     stall_id INT,
     PRIMARY KEY (product_id),
+    CHECK (amount >= 0),
     FOREIGN KEY (product_id) REFERENCES HARVEST(plant_product_id),
     FOREIGN KEY (stall_id) REFERENCES MARKET_STALLS(stall_id)
 );
-
-#drop table STALL_INVENTORY;
 
 CREATE TABLE WATER_ALLOTMENT
 (
@@ -75,7 +76,7 @@ CREATE TABLE GARDENER
   first_name VARCHAR(50),
   middle_name VARCHAR(50),
   last_name VARCHAR(50),
-  salary DECIMAL(10,2),
+  salary DECIMAL(10,2) CHECK (salary >= 0),
   house_number INT,
   street_name VARCHAR(100),
   apartment_num VARCHAR(10),
@@ -94,7 +95,7 @@ CREATE TABLE GARDENER
 
 CREATE TABLE GARDEN_PLOT
 (
-  minimum_gardeners_needed INT,
+  minimum_gardeners_needed INT CHECK (minimum_gardeners_needed >= 0),
   garden_plot_id INT,
   p_ID INT,
   PRIMARY KEY (garden_plot_id),
@@ -178,7 +179,7 @@ CREATE TABLE GARDEN_PLOT_ACTIVE_SEASON
 
 CREATE TABLE WATER_ALLOTMENT_WATER_AMOUNT
 (
-  water_amount DECIMAL(8,2),
+  water_amount DECIMAL(8,2) CHECK (water_amount > 0),
   watering_frequency INT,
   PRIMARY KEY (water_amount, watering_frequency),
   FOREIGN KEY (watering_frequency) REFERENCES WATER_ALLOTMENT(watering_frequency)
@@ -302,10 +303,11 @@ WHERE LOWER(latin_name) LIKE '%tomato%'
 ORDER BY colloquial_name;
 
 -- 2. Find plants suitable for given growing conditions.
--- sunlight is stored as text, not a number.
+-- sunlight is stored as text, not a number. Compared without LOWER() so MySQL can
+-- use idx_plant_sunlight_precip (the column's collation already ignores case).
 SELECT plant_ID, colloquial_name, elevation, precipitation, sunlight
 FROM PLANT
-WHERE LOWER(sunlight) = 'full sun'
+WHERE sunlight = 'Full sun'
   AND precipitation >= 700
 ORDER BY precipitation DESC;
 
@@ -472,6 +474,7 @@ SHOW INDEX FROM GARDENER;
 
 -- Verify an index is used:
 EXPLAIN SELECT plant_ID, colloquial_name FROM PLANT WHERE colloquial_name = 'Tomato';
+EXPLAIN SELECT plant_ID, colloquial_name FROM PLANT WHERE sunlight = 'Full sun' AND precipitation >= 700;
 
 
 ##==============
@@ -507,11 +510,11 @@ CREATE OR REPLACE VIEW v_gardener_roster AS
 SELECT g.employee_id,
        CONCAT(g.first_name, ' ', g.last_name) AS full_name,
        g.schedule,
-       gpn.phone_number,
+       (SELECT GROUP_CONCAT(gpn.phone_number ORDER BY gpn.phone_number SEPARATOR ', ')
+          FROM GARDENER_PHONE_NUMBER gpn WHERE gpn.employee_id = g.employee_id) AS phone_number,
        ms.vendor_name AS assigned_stall,
        (SELECT COUNT(*) FROM CARETAKER c WHERE c.employee_id = g.employee_id) AS plants_cared_for
 FROM GARDENER g
-LEFT JOIN GARDENER_PHONE_NUMBER gpn ON g.employee_id = gpn.employee_id
 LEFT JOIN MARKET_STALLS ms ON g.stall_id = ms.stall_id;
 
 -- View 4: Stall inventory with location and accepted payment methods
@@ -548,3 +551,25 @@ SELECT * FROM v_gardener_roster;
 SELECT * FROM v_stall_inventory_detail WHERE payment_methods LIKE '%Credit Card%';
 SELECT * FROM v_watering_schedule ORDER BY watering_frequency;
 SELECT * FROM v_harvest_vs_stock;
+
+
+##==============
+## Access control (DCL)
+##==============
+-- Roles: who may do what. Run as an administrator (root). Not run by the website's Reset.
+-- garden_viewer: read-only (website visitors, instructor in Workbench).
+-- garden_editor: read + add/change/delete rows (the Garden Manager app). No DROP/ALTER.
+CREATE ROLE IF NOT EXISTS 'garden_viewer', 'garden_editor';
+GRANT SELECT, SHOW VIEW ON garden_management_system.* TO 'garden_viewer';
+GRANT SELECT, SHOW VIEW, INSERT, UPDATE, DELETE ON garden_management_system.* TO 'garden_editor';
+
+-- Example: a read-only user (replace the password before running).
+CREATE USER IF NOT EXISTS 'garden_demo'@'%' IDENTIFIED BY 'ChangeMe-2026!';
+GRANT 'garden_viewer' TO 'garden_demo'@'%';
+SET DEFAULT ROLE 'garden_viewer' TO 'garden_demo'@'%';
+SHOW GRANTS FOR 'garden_demo'@'%' USING 'garden_viewer';
+
+-- REVOKE example: take a permission away again.
+REVOKE DELETE ON garden_management_system.* FROM 'garden_editor';
+GRANT DELETE ON garden_management_system.* TO 'garden_editor';
+SHOW GRANTS FOR 'garden_editor';

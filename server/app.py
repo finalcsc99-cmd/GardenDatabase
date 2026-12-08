@@ -95,7 +95,10 @@ def run(cur, sql, params=None):
 
 def init_database():
     """Run the project's MySQL script: drops and recreates the schema with sample data."""
-    stmts = split_sql(BASE_SQL.read_text(encoding="utf-8"))
+    text = BASE_SQL.read_text(encoding="utf-8")
+    # Stop before the DCL section: creating roles/users needs admin rights and is done by hand.
+    text = text.split("## Access control (DCL)")[0]
+    stmts = split_sql(text)
     conn = connect(use_db=False)
     try:
         cur = conn.cursor()

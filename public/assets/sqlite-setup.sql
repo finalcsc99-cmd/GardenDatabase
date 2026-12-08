@@ -218,11 +218,11 @@ CREATE VIEW v_gardener_roster AS
 SELECT g.employee_id,
        g.first_name || ' ' || g.last_name AS full_name,
        g.schedule,
-       gpn.phone_number,
+       (SELECT GROUP_CONCAT(phone_number, ', ') FROM (SELECT phone_number FROM GARDENER_PHONE_NUMBER gpn
+          WHERE gpn.employee_id = g.employee_id ORDER BY phone_number)) AS phone_number,
        ms.vendor_name AS assigned_stall,
        (SELECT COUNT(*) FROM CARETAKER c WHERE c.employee_id = g.employee_id) AS plants_cared_for
 FROM GARDENER g
-LEFT JOIN GARDENER_PHONE_NUMBER gpn ON g.employee_id = gpn.employee_id
 LEFT JOIN MARKET_STALLS ms ON g.stall_id = ms.stall_id;
 
 CREATE VIEW v_stall_inventory_detail AS
