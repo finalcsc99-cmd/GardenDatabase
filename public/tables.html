@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312291b'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f06d9c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mulish:wght@400;600;700&display=swap">
+<title>Database tables — Garden Management System</title>
+<!--
+  Database tables: reads every table straight from the MySQL database with
+  SELECT * and refreshes every few seconds. Rows added or changed since the last
+  read are highlighted, deleted rows are shown crossed out once. Open it next to
+  /app (or the Gardens/Markets/Workers pages) during a demo: make a change there,
+  watch it appear here. Read-only: it only sends SELECT statements.
+-->
+<style>
+:root{
+  --bg:#0d1f15; --panel:#12291b; --panel2:#183a25; --head:#1f4d2f; --line:#2f5c3d;
+  --text:#f1f6ec; --muted:#c4d7bd; --pink:#f06d9c; --pink2:#f7a8c6; --green:#7ee08a; --red:#ff9db0;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Mulish',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 18px;background:rgba(14,32,22,.95);border-bottom:2px solid var(--pink)}
+.brand{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.2rem;color:var(--text);text-decoration:none}
+.brand span{color:var(--pink)}
+.mode{display:flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:.85rem}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.mode.ok .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+.mode.bad .dot{background:var(--red)}
+.sp{flex:1}
+nav a{color:var(--text);text-decoration:none;font-weight:600;font-size:.9rem;padding:5px 11px;border-radius:999px}
+nav a:hover{background:rgba(255,255,255,.1);color:var(--pink2)}
+.btn{background:var(--pink);color:#0d1f15;border:0;border-radius:9px;padding:6px 12px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--pink2);border:1px solid var(--pink)}
+main{padding:16px 18px 40px;max-width:1500px;margin:0 auto}
+h1{font-family:'Fraunces',Georgia,serif;margin:4px 0 2px;font-size:1.7rem}
+.sub{color:var(--muted);margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 14px;font-size:.88rem;color:var(--muted)}
+.bar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:3px 11px;font:inherit;font-size:.8rem;cursor:pointer}
+.chip.on{background:var(--pink);color:#0d1f15;border-color:var(--pink);font-weight:700}
+.chip i{font-style:normal;opacity:.7;margin-left:4px}
+.chip.changed{box-shadow:0 0 0 2px var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:14px}
+.grid.one{grid-template-columns:1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card.changed{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.card h2{margin:0;padding:9px 12px;font-size:.98rem;font-family:var(--mono);display:flex;gap:8px;align-items:baseline;background:var(--panel2)}
+.card h2 small{font-family:'Mulish',sans-serif;color:var(--muted);font-weight:400;font-size:.8rem}
+.card h2 .tag{margin-left:auto;font-family:'Mulish',sans-serif;font-size:.75rem;color:#0d1f15;background:var(--green);border-radius:999px;padding:1px 8px;font-weight:700}
+.card code.q{display:block;padding:5px 12px;font-size:.75rem;color:var(--pink2);border-bottom:1px solid var(--line)}
+.wrap{overflow:auto;max-height:340px}
+.grid.one .wrap{max-height:none}
+table{border-collapse:collapse;width:100%;font-size:.82rem}
+th{background:var(--head);color:#ffe1ec;text-align:left;padding:6px 9px;white-space:nowrap;position:sticky;top:0}
+td{padding:5px 9px;border-top:1px solid var(--line);white-space:nowrap}
+td.null{color:#8aa58f;font-style:italic}
+tr.new td{background:rgba(126,224,138,.22)}
+tr.new td:first-child{box-shadow:inset 4px 0 0 var(--green)}
+td.chg{background:rgba(240,109,156,.30);font-weight:700}
+tr.gone td{background:rgba(255,157,176,.14);text-decoration:line-through;color:var(--red)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.legend .l-new::before{background:rgba(126,224,138,.5)}
+.legend .l-chg::before{background:rgba(240,109,156,.6)}
+.legend .l-gone::before{background:rgba(255,157,176,.35)}
+.note{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pink);padding:10px 14px;border-radius:8px}
+.note.warn{border-left-color:var(--red)}
+.empty{padding:10px 12px;color:var(--muted);font-style:italic}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./">Garden<span>Manager</span></a>
+  <div class="mode" id="mode"><span class="dot"></span><span id="modetext">Connecting…</span></div>
+  <span class="sp"></span>
+  <nav><a href="/app">Garden Manager</a><a href="/garden-pages/html/gardens.html">Gardens</a><a href="/garden-pages/html/markets.html">Markets</a><a href="/garden-pages/html/workers.html">Workers</a><a href="./">Overview</a></nav>
+</header>
+<main>
+  <h1>Database tables</h1>
+  <p class="sub">Every table read straight from the MySQL database with <code>SELECT *</code>. Make a change in the Garden Manager or the Gardens, Markets and Workers pages, and it shows up here, highlighted.</p>
+  <div class="bar">
+    <button class="btn" id="refresh" type="button">Refresh now</button>
+    <label><input type="checkbox" id="auto" checked> Refresh every <select id="every"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option></select> s</label>
+    <span id="stamp"></span>
+    <span class="sp"></span>
+    <div class="legend"><span class="l-new">new row</span><span class="l-chg">changed value</span><span class="l-gone">deleted row</span></div>
+  </div>
+  <div id="msg"></div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+(function(){
+'use strict';
+// Tables in the same order as the project .sql file, with their primary keys
+// (used to match rows between reads so changes can be highlighted).
+const TABLES = [
+  ['PLANT',['plant_ID']], ['HARVEST',['plant_product_id']], ['MARKET_STALLS',['stall_id']],
+  ['STALL_INVENTORY',['product_id']], ['WATER_ALLOTMENT',['watering_frequency']], ['GARDENER',['employee_id']],
+  ['GARDEN_PLOT',['garden_plot_id']], ['CARETAKER',['p_ID','employee_id']], ['LISTING',['p_ID','stall_id']],
+  ['WORK_SCHEDULED',['garden_plot_id','employee_id']], ['PLANT_CATEGORY',['category','p_ID']],
+  ['PLANT_SEASONS_GROWING',['seasons_growing','p_ID']], ['GARDENER_ADDRESS',['address','employee_id']],
+  ['GARDENER_PHONE_NUMBER',['phone_number','employee_id']], ['MARKET_STALLS_PAYMENT_METHOD',['payment_method','stall_id']],
+  ['GARDEN_PLOT_ACTIVE_SEASON',['active_season','garden_plot_id']], ['WATER_ALLOTMENT_WATER_AMOUNT',['water_amount','watering_frequency']]
+];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const prev = {};        // table -> {columns, rows: Map(key -> values)}
+const marks = {};       // table -> {newKeys:Set, changed:Map(key -> Set(colIndex)), gone:[values]}
+let only = new URLSearchParams(location.search).get('table') || '';
+let timer = null, busy = false, first = true;
+
+async function q(sql){
+  const r = await fetch('/api/query', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sql})});
+  let j; try{ j = await r.json(); }catch(e){ throw new Error('No database server here (HTTP '+r.status+')'); }
+  if (!j.ok) throw new Error(j.error || 'Database error');
+  return j;
+}
+
+function keyFn(cols, pk){
+  const idx = pk.map(p => cols.indexOf(p));
+  return idx.every(i => i >= 0) ? v => JSON.stringify(idx.map(i => v[i])) : v => JSON.stringify(v);
+}
+
+function diff(t, pk, res){
+  const key = keyFn(res.columns, pk);
+  const rows = new Map(res.values.map(v => [key(v), v]));
+  const old = prev[t];
+  const m = {newKeys:new Set(), changed:new Map(), gone:[]};
+  if (old && !first){
+    rows.forEach((v, k) => {
+      const o = old.rows.get(k);
+      if (!o) m.newKeys.add(k);
+      else { const c = new Set(); v.forEach((x, i) => { if (String(x) !== String(o[i])) c.add(i); }); if (c.size) m.changed.set(k, c); }
+    });
+    old.rows.forEach((v, k) => { if (!rows.has(k)) m.gone.push(v); });
+  }
+  prev[t] = {columns:res.columns, rows};
+  const any = m.newKeys.size || m.changed.size || m.gone.length;
+  // keep the last highlight on screen until the next real change
+  if (any || !marks[t]) marks[t] = Object.assign(m, {any, at: any ? new Date() : null});
+  return any;
+}
+
+function card(t, pk){
+  const p = prev[t]; if (!p) return '';
+  const m = marks[t] || {newKeys:new Set(), changed:new Map(), gone:[]};
+  const key = keyFn(p.columns, pk);
+  const cell = (x, cls) => x === null || x === undefined ? '<td class="null'+(cls?' '+cls:'')+'">NULL</td>' : '<td'+(cls?' class="'+cls+'"':'')+'>'+esc(x)+'</td>';
+  let body = '';
+  p.rows.forEach(v => {
+    const k = key(v), c = m.changed.get(k);
+    body += '<tr'+(m.newKeys.has(k)?' class="new"':'')+'>'+v.map((x, i) => cell(x, c && c.has(i) ? 'chg' : '')).join('')+'</tr>';
+  });
+  m.gone.forEach(v => { body += '<tr class="gone">'+v.map(x => cell(x)).join('')+'</tr>'; });
+  const tag = m.any ? '<span class="tag">changed '+m.at.toLocaleTimeString()+'</span>' : '';
+  return '<section class="card'+(m.any?' changed':'')+'" id="t-'+t+'"><h2>'+t+' <small>'+p.rows.size+' row'+(p.rows.size===1?'':'s')+'</small>'+tag+'</h2>'+
+    '<code class="q">SELECT * FROM '+t+';</code>'+
+    '<div class="wrap">'+(p.rows.size || m.gone.length ? '<table><thead><tr>'+p.columns.map(c => '<th>'+esc(c)+(pk.includes(c)?' 🔑':'')+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>' : '<div class="empty">No rows</div>')+'</div></section>';
+}
+
+function draw(){
+  $('#chips').innerHTML = '<button class="chip'+(only?'':' on')+'" data-t="">All tables</button>'+
+    TABLES.map(([t]) => '<button class="chip'+(only===t?' on':'')+(marks[t]&&marks[t].any?' changed':'')+'" data-t="'+t+'">'+t+'<i>'+(prev[t]?prev[t].rows.size:'')+'</i></button>').join('');
+  const list = only ? TABLES.filter(([t]) => t === only) : TABLES;
+  $('#grid').className = 'grid'+(only?' one':'');
+  $('#grid').innerHTML = list.map(([t, pk]) => card(t, pk)).join('');
+}
+
+async function refresh(){
+  if (busy) return; busy = true;
+  const t0 = performance.now();
+  try{
+    const list = only ? TABLES.filter(([t]) => t === only) : TABLES;
+    const results = await Promise.all(list.map(([t]) => q('SELECT * FROM '+t)));
+    let changed = [];
+    list.forEach(([t, pk], i) => { if (diff(t, pk, results[i])) changed.push(t); });
+    first = false;
+    draw();
+    $('#msg').innerHTML = '';
+    $('#stamp').textContent = 'Read from MySQL at '+new Date().toLocaleTimeString()+' ('+Math.round(performance.now()-t0)+' ms)'+(changed.length ? ' · changed: '+changed.join(', ') : '');
+    $('#mode').className = 'mode ok';
+  }catch(e){
+    $('#mode').className = 'mode bad';
+    $('#msg').innerHTML = '<p class="note warn">Could not read the database: '+esc(e.message)+'</p>';
+  }finally{ busy = false; }
+}
+
+function schedule(){
+  clearInterval(timer);
+  if ($('#auto').checked) timer = setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, +$('#every').value * 1000);
+}
+
+$('#refresh').onclick = refresh;
+$('#auto').onchange = schedule;
+$('#every').onchange = schedule;
+$('#chips').onclick = e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  only = b.dataset.t;
+  history.replaceState(null, '', only ? '?table='+only : location.pathname);
+  draw(); refresh();
+};
+
+(async () => {
+  try{
+    const r = await fetch('/api/health', {cache:'no-store'});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'not connected');
+    $('#modetext').innerHTML = 'Live MySQL '+esc(j.version||'')+' · <b>'+esc(j.database||'')+'</b> @ '+esc(j.host||'');
+    $('#mode').className = 'mode ok';
+  }catch(e){
+    $('#modetext').textContent = 'No MySQL server';
+    $('#mode').className = 'mode bad';
+    $('#msg').innerHTML = '<p class="note warn">This page needs the live MySQL database, and it is not reachable from here. In offline (browser) mode, use the tables in the <a href="/app" style="color:var(--pink2)">Garden Manager</a> instead.</p>';
+    return;
+  }
+  await refresh();
+  schedule();
+})();
+})();
+</script>
+</body>
+</html>

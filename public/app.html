@@ -97,6 +97,7 @@ textarea{width:100%;min-height:150px;font-family:var(--mono);font-size:14px;resi
 .toast.on{opacity:1;transform:none}
 .toast.bad{border-color:var(--red)}
 .shared{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.shared[hidden]{display:none}
 .shared #sharedtext b{color:var(--text)}
 .shared.dirty #sharedtext b{color:var(--pink-300)}
 /* green-theme:start */
@@ -175,7 +176,7 @@ header .pages a:hover{background:rgba(255,255,255,.1);color:var(--pink-300)}
     <button class="btn ghost sm" id="undoShared" type="button">Undo last save</button>
   </div>
   <span class="sp"></span>
-  <nav class="pages" aria-label="Pages"><a href="/garden-pages/html/gardens.html">Gardens</a><a href="/garden-pages/html/markets.html">Markets</a><a href="/garden-pages/html/workers.html">Workers</a></nav>
+  <nav class="pages" aria-label="Pages"><a href="/tables" target="garden-tables" title="Every table read live from MySQL; changes highlighted">Database tables</a><a href="/garden-pages/html/gardens.html">Gardens</a><a href="/garden-pages/html/markets.html">Markets</a><a href="/garden-pages/html/workers.html">Workers</a></nav>
   <button class="btn ghost sm" id="resetBtn" type="button">Reset database</button>
   <a class="btn ghost sm" href="./">Overview</a>
 </header>
@@ -370,6 +371,28 @@ const SHARED = {
     document.getElementById('undoShared').hidden = !this.versions;
   }
 };
+// Live MySQL: reads need nothing; changes need the team passcode (asked once per tab).
+const PASS_KEY = 'gardendb-passcode';
+async function apiPost(url, body){
+  for (let attempt=0; attempt<2; attempt++){
+    const pass = sessionStorage.getItem(PASS_KEY);
+    const headers = {'Content-Type':'application/json'};
+    if (pass) headers['x-passcode'] = pass;
+    const r = await fetch(url, {method:'POST', headers, body: body==null ? '{}' : JSON.stringify(body)});
+    let j; try{ j = await r.json(); }catch(e){ throw new Error('Unexpected server response (HTTP '+r.status+')'); }
+    if (r.status===401 && j.needPasscode){
+      if (pass){ sessionStorage.removeItem(PASS_KEY); if (attempt) throw new Error('Wrong team passcode'); }
+      const p = prompt((pass ? 'That passcode was not accepted. ' : '')+'Team passcode (needed to change the MySQL database):');
+      if (!p) throw new Error('Cancelled: changing the database needs the team passcode');
+      sessionStorage.setItem(PASS_KEY, p);
+      continue;
+    }
+    if (!j.ok) throw new Error(j.error || 'Database error');
+    return j;
+  }
+  sessionStorage.removeItem(PASS_KEY);
+  throw new Error('Wrong team passcode');
+}
 const DB = {
   mode:null, info:{},
   async init(){
@@ -422,10 +445,7 @@ const DB = {
   },
   async query(sql, params=[]){
     if (this.mode==='mysql'){
-      const r = await fetch('api/query', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sql, params})});
-      const j = await r.json();
-      if (!j.ok) throw new Error(j.error);
-      return j;
+      return apiPost('api/query', {sql, params});
     }
     if (params.length){
       const st = this.db.prepare(sql);
@@ -441,7 +461,7 @@ const DB = {
   async write(sql, params){ const r = await this.query(sql, params); this.save(); return r; },
   async reset(){
     if (this.mode==='mysql'){
-      const r = await fetch('api/reset', {method:'POST'}); const j = await r.json(); if (!j.ok) throw new Error(j.error); return;
+      await apiPost('api/reset', null); return;
     }
     await this.freshBrowser();
   }
@@ -677,7 +697,7 @@ function showMode(){
   if (DB.mode==='mysql'){
     m.className='mode mysql';
     $('#modetext').innerHTML = 'Live MySQL '+esc(DB.info.version||'')+' · <b>'+esc(DB.info.database||'')+'</b> @ '+esc(DB.info.host||'localhost');
-    $('#banner').innerHTML = '';
+    $('#banner').innerHTML = DB.info.online ? '<p class="note">Connected to the team\'s online MySQL database. Every add, edit and delete runs as SQL on it and everyone sees the result. Changes ask for the team passcode once. Open <a href="/tables" target="garden-tables">Database tables</a> in another window to watch the tables change.</p>' : '';
   } else {
     m.className='mode browser';
     $('#modetext').innerHTML = 'Browser database (SQLite) · saved in this browser';

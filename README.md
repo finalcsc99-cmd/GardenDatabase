@@ -66,6 +66,16 @@ If you change the .sql file, update `build/sqlite-setup.sql` to match, then rebu
 - [ ] Optional: add course number to the hero (`build/template.html`)
 - [ ] Optional: update the diagrams to match the final SQL (remove the horticulture tables, stall_id key)
 
+## Live MySQL (online database)
+The site runs on a real online MySQL-compatible database: **TiDB Cloud Starter** (free tier, TiDB v8.5.3 = MySQL 8.0, region Tokyo `ap-northeast-1`), database `garden_management_system`, loaded from `public/files/Garden_Management_SQL_base.sql` (94 statements, no errors).
+- Vercel functions `api/health.js`, `api/query.js`, `api/reset.js` (shared code in `api/_mysql.js`, driver `mysql2`) follow the same contract as `server/app.py`, so `/app` and Gardens/Markets/Workers switch to **Live MySQL** automatically. Functions run in Vercel region `hnd1` (Tokyo) next to the database.
+- **Reads** (SELECT/WITH/SHOW/DESCRIBE/EXPLAIN) run as the read-only user `<prefix>.garden_ro` (SELECT + SHOW VIEW only). **Changes and Reset** need the team passcode (`SHARED_DB_PASSCODE`, asked once per browser tab) and run as the admin user.
+- `/tables`: every table read with `SELECT *` every 5 s; new rows green, changed values pink, deleted rows crossed out. Use it next to `/app` in the demo.
+- Workbench: host `gateway01.ap-northeast-1.prod.aws.tidbcloud.com`, port 4000, SSL = Require, user `<prefix>.garden_ro` (read-only) or the admin user. Running the `.sql` file there resets all data (it starts with DROP SCHEMA); only the admin user can run it.
+- Credentials: Secrets card **garden-mysql** (`~/.config/opencode/secrets/garden-mysql.env`), Vercel env `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_RW_USER`, `MYSQL_RW_PASSWORD`, `MYSQL_RO_USER`, `MYSQL_RO_PASSWORD` (hidden). Changing them needs a redeploy.
+- Don't press Reset during the demo while other pages are open: for a few seconds the tables don't exist and those pages show errors.
+- Fallback: if `api/health` fails the pages use the in-browser SQLite copy (and the old shared Save/Load/Undo). Add `?mode=browser` to force it.
+
 ## Shared database (Save button)
 - `/app` has **Save to shared database / Load shared version / Undo last save**. Saving uploads the browser's SQLite copy; everyone who opens the site loads that version. Gardens/Markets/Workers show the same data (same browser copy). Saving is only in `/app`.
 - Server: `api/shared-db.js` (Vercel Function) + private Vercel Blob store `garden-shared-db` (team CSCFinal). Keeps the last 20 versions for Undo. `GET /api/shared-db?info=1` shows status.
@@ -77,6 +87,7 @@ If you change the .sql file, update `build/sqlite-setup.sql` to match, then rebu
 - The live site is NOT deployed from GitHub. Deploy with `vercel deploy --prod`. Pushes to the repo trigger the separate Vercel project `garden_database`.
 
 ## Log
+- 2026-12-08: Live MySQL on TiDB Cloud Starter (PR #4, branch `live-mysql`): loaded the .sql file, read-only user, Vercel env vars, api/query|health|reset, passcode on changes, `/tables` live table view. Tested on preview 93bh4k5ns (reads, passcode cancel/wrong/right, edits in /app + Markets, /tables highlight, reset). Database reset to sample data afterwards.
 - 2026-12-08 ~12:05 AM: Merged PR #3 and deployed to production. Verified Save/Load/Undo buttons, passcode prompt, wrong passcode rejected, no page errors. Shared copy holds the clean sample data.
 - 2026-12-07: Deployed PR #2 (green theme + pink accents; Gardens/Markets/Workers on Vercel via in-browser SQLite) to production. Built the shared database (PR #3): Blob store `garden-shared-db` created, `SHARED_DB_PASSCODE` set in Vercel; tested on preview.
 - 2026-12-07: Deployed merged PR #1 to production (https://csc436-gardendatabase.vercel.app, `/app` in browser mode). Verified main page, Query Console and `/app`.
