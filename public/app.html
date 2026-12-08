@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1533'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff6fa8'/%3E%3C/svg%3E">
+<title>Garden Manager — Garden Management System</title>
+<style>
+:root{
+  --navy-950:#060d24; --navy-900:#0b1533; --navy-800:#121f47; --navy-700:#1a2a5c; --navy-600:#263a78;
+  --pink-500:#ff6fa8; --pink-400:#ff8fbd; --pink-300:#ffb3d1; --pink-100:#ffe4ef;
+  --green:#7fe0b0; --red:#ff9db0;
+  --text:#e9edf8; --muted:#a9b3d1; --line:#2a3b72;
+  --radius:12px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--navy-900);color:var(--text);line-height:1.5}
+a{color:var(--pink-400)}
+:focus-visible{outline:2px solid var(--pink-400);outline-offset:2px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;background:var(--navy-950);border-bottom:3px solid var(--pink-500);position:sticky;top:0;z-index:10}
+header .brand{font-weight:800;font-size:1.15rem;color:var(--pink-300);text-decoration:none}
+header .brand span{color:var(--text)}
+.mode{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--navy-800);font-size:.85rem}
+.mode .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.mode.mysql .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+.mode.browser .dot{background:var(--pink-400)}
+header .sp{flex:1}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 60px)}
+@media (max-width:820px){.layout{grid-template-columns:1fr}}
+aside{background:var(--navy-950);border-right:1px solid var(--line);padding:14px 10px;overflow:auto}
+aside h4{margin:14px 10px 6px;font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--pink-300)}
+aside button{display:flex;justify-content:space-between;width:100%;background:transparent;border:0;color:var(--muted);text-align:left;padding:6px 10px;border-radius:8px;font:inherit;font-size:.9rem;cursor:pointer}
+aside button:hover{background:var(--navy-800);color:var(--text)}
+aside button.on{background:var(--navy-700);color:var(--pink-100);font-weight:600}
+aside button i{font-style:normal;color:#7d88ad;font-size:.8rem}
+main{padding:20px 24px 40px;min-width:0}
+h2{margin:0;font-size:1.5rem}
+.sub{color:var(--muted);margin:4px 0 14px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--pink-500);color:var(--navy-950);border:0;border-radius:9px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;font-size:.9rem;text-decoration:none}
+.btn:hover{background:var(--pink-400)}
+.btn.ghost{background:transparent;color:var(--pink-300);border:1px solid var(--pink-500)}
+.btn.ghost:hover{background:rgba(255,111,168,.12)}
+.btn.sm{padding:3px 9px;font-size:.8rem;font-weight:600}
+.btn.danger{background:transparent;color:var(--red);border:1px solid #7a3550}
+.btn.danger:hover{background:rgba(255,157,176,.12)}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:60vh;background:var(--navy-800)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th{background:var(--navy-700);color:var(--pink-100);text-align:left;padding:8px 10px;position:sticky;top:0;white-space:nowrap;z-index:1}
+th.pk::after{content:" 🔑";font-size:.75em}
+td{padding:6px 10px;border-top:1px solid var(--line);white-space:nowrap}
+td.null{color:#6f7da8;font-style:italic}
+td.act{text-align:right}
+td.act .btn{margin-left:4px}
+tr.flash td{animation:flash 2.4s ease-out}
+@keyframes flash{0%{background:rgba(127,224,176,.45)}100%{background:transparent}}
+.empty{padding:14px;color:var(--muted)}
+pre,code{font-family:var(--mono)}
+pre.sql{margin:0;background:var(--navy-950);border:1px solid var(--line);border-radius:9px;padding:10px 14px;overflow:auto;font-size:13px;line-height:1.55;color:#d6dcf0;white-space:pre-wrap;word-break:break-word}
+.kw{color:var(--pink-400);font-weight:600}.str{color:#9fe0c9}.num{color:#ffd28a}.com{color:#6f7da8;font-style:italic}.fn{color:#9ec5ff}
+.card{background:var(--navy-800);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 4px;font-size:1.05rem}
+.card p.m{margin:0 0 10px;color:var(--muted);font-size:.86rem}
+.note{border-left:3px solid var(--pink-500);background:rgba(255,111,168,.08);padding:9px 13px;border-radius:0 8px 8px 0;color:var(--pink-100);font-size:.9rem;margin:0 0 14px}
+.note.warn{border-color:#ffd28a;background:rgba(255,210,138,.08);color:#ffe9c4}
+
+/* Log */
+.log{margin-top:26px}
+.log h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:1.05rem}
+.log h3 .btn{margin-left:auto}
+.entry{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--navy-800)}
+.entry .meta{display:flex;gap:10px;align-items:center;font-size:.8rem;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+.entry .ok{color:var(--green);font-weight:700}
+.entry .err{color:var(--red);font-weight:700}
+.entry .verify{margin-top:8px;font-size:.82rem;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.entry .verify code{background:var(--navy-950);border:1px solid var(--line);padding:2px 8px;border-radius:6px;color:#d6dcf0}
+
+/* Dialog */
+dialog{background:var(--navy-800);color:var(--text);border:1px solid var(--pink-500);border-radius:14px;padding:0;width:min(640px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(6,13,36,.75)}
+dialog form{padding:20px}
+dialog h3{margin:0 0 4px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0;max-height:58vh;overflow:auto;padding-right:4px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted)}
+.fields label b{color:var(--pink-100);font-weight:600}
+.fields input,.fields select,textarea{background:var(--navy-950);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:.92rem}
+.fields input:focus,.fields select:focus,textarea:focus{border-color:var(--pink-400);outline:none}
+.ferr{color:var(--red);font-size:.88rem;min-height:1.2em;margin:0}
+textarea{width:100%;min-height:150px;font-family:var(--mono);font-size:14px;resize:vertical}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--navy-700);color:var(--pink-100);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.78rem;cursor:pointer;font-family:var(--mono)}
+.chip:hover{border-color:var(--pink-400)}
+.status{color:var(--muted);font-size:.88rem}
+.status.err{color:var(--red)}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--navy-700);border:1px solid var(--pink-500);padding:10px 16px;border-radius:10px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60;max-width:420px}
+.toast.on{opacity:1;transform:none}
+.toast.bad{border-color:var(--red)}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./">Garden<span>Manager</span></a>
+  <div class="mode" id="mode"><span class="dot"></span><span id="modetext">Connecting…</span></div>
+  <span class="sp"></span>
+  <button class="btn ghost sm" id="resetBtn" type="button">Reset database</button>
+  <a class="btn ghost sm" href="./">Overview</a>
+</header>
+<div class="layout">
+  <aside id="side"></aside>
+  <main>
+    <div id="banner"></div>
+    <div id="view"></div>
+    <section class="log">
+      <h3>SQL activity log <span class="status">every statement the interface sent to the database</span><button class="btn ghost sm" id="clearLog" type="button">Clear</button></h3>
+      <div id="log"><div class="empty">Nothing yet. Add, edit or delete a row and the exact SQL appears here.</div></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dform">
+  <h3 id="dtitle"></h3>
+  <p class="status" id="dsub"></p>
+  <div class="fields" id="dfields"></div>
+  <p class="ferr" id="derr"></p>
+  <div class="bar"><button class="btn" id="dsave" value="save">Save</button><button class="btn ghost" value="cancel" formnovalidate>Cancel</button></div>
+</form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+// ---------------------------------------------------------------- schema
+// One entry per table, in the same column order as the CREATE TABLE statements.
+// type: int | dec | text | date. pk: part of the primary key. fk: [table, column].
+const C = (n, type, o={}) => Object.assign({n, type}, o);
+const TABLES = [
+  {t:'PLANT', label:'Plants', group:'Entities', show:['colloquial_name'], desc:'Plant species grown in the garden and their growing conditions.', cols:[
+    C('plant_ID','int',{pk:1}), C('latin_name','text'), C('colloquial_name','text'), C('elevation','int'), C('precipitation','int'),
+    C('sunlight','text',{opts:['Full sun','Partial sun','Shade']}), C('num_harvests','int'), C('product_id','int',{fk:['HARVEST','plant_product_id']})]},
+  {t:'GARDENER', label:'Gardeners', group:'Entities', show:['first_name','last_name'], desc:'Employees who tend plots, care for plants and staff market stalls.', cols:[
+    C('employee_id','int',{pk:1}), C('first_name','text'), C('middle_name','text'), C('last_name','text'), C('salary','dec'),
+    C('house_number','int'), C('street_name','text'), C('apartment_num','text'), C('city','text'), C('state','text'), C('country','text'),
+    C('zip_code','text'), C('date_of_birth','date'), C('schedule','text'), C('stall_id','int',{fk:['MARKET_STALLS','stall_id']}),
+    C('watering_frequency','int',{fk:['WATER_ALLOTMENT','watering_frequency']})]},
+  {t:'GARDEN_PLOT', label:'Garden plots', group:'Entities', show:[], desc:'Plots of land, the plant grown there and how many gardeners each needs.', cols:[
+    C('minimum_gardeners_needed','int'), C('garden_plot_id','int',{pk:1}), C('p_ID','int',{fk:['PLANT','plant_ID']})]},
+  {t:'MARKET_STALLS', label:'Market stalls', group:'Entities', show:['vendor_name'], desc:'Stalls that sell the garden\'s produce.', cols:[
+    C('vendor_name','text'), C('stall_id','int',{pk:1}), C('stall_number','int'), C('street_num','int'), C('street_name','text'),
+    C('city','text'), C('state','text'), C('country','text'), C('zip','text')]},
+  {t:'HARVEST', label:'Harvests', group:'Entities', show:['plant_product_name'], desc:'Products harvested from the plants and the amount produced.', cols:[
+    C('plant_product_id','int',{pk:1}), C('plant_product_name','text'), C('harvested_amount','int')]},
+  {t:'STALL_INVENTORY', label:'Stall inventory', group:'Entities', show:['product_name'], desc:'How much of each harvested product each stall has in stock.', cols:[
+    C('product_id','int',{pk:1, fk:['HARVEST','plant_product_id']}), C('product_name','text'), C('amount','int'), C('stall_id','int',{fk:['MARKET_STALLS','stall_id']})]},
+  {t:'WATER_ALLOTMENT', label:'Water allotment', group:'Entities', show:[], desc:'Watering frequency assigned to each plant.', cols:[
+    C('watering_frequency','int',{pk:1}), C('p_ID','int',{fk:['PLANT','plant_ID']})]},
+
+  {t:'CARETAKER', label:'Caretaker', group:'Relationships (M:N)', desc:'Which gardeners care for which plants.', cols:[
+    C('p_ID','int',{pk:1, fk:['PLANT','plant_ID']}), C('employee_id','int',{pk:1, fk:['GARDENER','employee_id']})]},
+  {t:'WORK_SCHEDULED', label:'Work scheduled', group:'Relationships (M:N)', desc:'Which gardeners are scheduled to work which plots.', cols:[
+    C('garden_plot_id','int',{pk:1, fk:['GARDEN_PLOT','garden_plot_id']}), C('employee_id','int',{pk:1, fk:['GARDENER','employee_id']})]},
+  {t:'LISTING', label:'Listing', group:'Relationships (M:N)', desc:'Which plants are listed for sale at which stalls.', cols:[
+    C('p_ID','int',{pk:1, fk:['PLANT','plant_ID']}), C('stall_id','int',{pk:1, fk:['MARKET_STALLS','stall_id']})]},
+
+  {t:'PLANT_CATEGORY', label:'Plant categories', group:'Multivalued attributes', desc:'Categories a plant belongs to (one row per category).', cols:[
+    C('category','text',{pk:1, opts:['Vegetable','Fruit','Herb','Grain','Flower']}), C('p_ID','int',{pk:1, fk:['PLANT','plant_ID']})]},
+  {t:'PLANT_SEASONS_GROWING', label:'Plant growing seasons', group:'Multivalued attributes', desc:'Seasons in which each plant grows.', cols:[
+    C('seasons_growing','text',{pk:1, opts:['Spring','Summer','Fall','Winter']}), C('p_ID','int',{pk:1, fk:['PLANT','plant_ID']})]},
+  {t:'GARDENER_ADDRESS', label:'Gardener addresses', group:'Multivalued attributes', desc:'Addresses on file for each gardener.', cols:[
+    C('address','text',{pk:1}), C('employee_id','int',{pk:1, fk:['GARDENER','employee_id']})]},
+  {t:'GARDENER_PHONE_NUMBER', label:'Gardener phone numbers', group:'Multivalued attributes', desc:'Phone numbers for each gardener.', cols:[
+    C('phone_number','text',{pk:1}), C('employee_id','int',{pk:1, fk:['GARDENER','employee_id']})]},
+  {t:'MARKET_STALLS_PAYMENT_METHOD', label:'Stall payment methods', group:'Multivalued attributes', desc:'Payment methods each stall accepts.', cols:[
+    C('payment_method','text',{pk:1, opts:['Cash','Credit Card','Debit Card','Mobile Pay']}), C('stall_id','int',{pk:1, fk:['MARKET_STALLS','stall_id']})]},
+  {t:'GARDEN_PLOT_ACTIVE_SEASON', label:'Plot active seasons', group:'Multivalued attributes', desc:'Seasons each plot is in use.', cols:[
+    C('active_season','text',{pk:1, opts:['Spring','Summer','Fall','Winter']}), C('garden_plot_id','int',{pk:1, fk:['GARDEN_PLOT','garden_plot_id']})]},
+  {t:'WATER_ALLOTMENT_WATER_AMOUNT', label:'Water amounts', group:'Multivalued attributes', desc:'Amount of water given per watering frequency.', cols:[
+    C('water_amount','dec',{pk:1}), C('watering_frequency','int',{pk:1, fk:['WATER_ALLOTMENT','watering_frequency']})]},
+];
+TABLES.forEach(t=>{ t.pk = t.cols.filter(c=>c.pk).map(c=>c.n); t.show = t.show || []; });
+const BY = Object.fromEntries(TABLES.map(t=>[t.t,t]));
+const VIEWS = [
+  ['v_understaffed_plots','Understaffed plots','Plots with fewer scheduled gardeners than they need. Add a WORK_SCHEDULED row and watch a plot drop off this list.'],
+  ['v_gardener_roster','Gardener roster','Gardeners with phone, assigned stall and number of plants cared for (salary and birth date hidden).'],
+  ['v_plant_overview','Plant overview','Each plant with its product, categories and growing seasons in one row.'],
+  ['v_harvest_vs_stock','Harvest vs. stock','Harvested amount compared with what is stocked at stalls.'],
+  ['v_stall_inventory_detail','Stall inventory detail','Inventory with stall location and accepted payment methods.'],
+  ['v_watering_schedule','Watering schedule','Watering frequency and water amount per plant.'],
+];
+
+// ---------------------------------------------------------------- helpers
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const KW = 'SELECT FROM WHERE AND OR NOT JOIN LEFT RIGHT INNER OUTER ON AS ORDER BY GROUP HAVING LIMIT DESC ASC LIKE IN IS NULL CREATE TABLE VIEW INDEX REPLACE PRIMARY KEY FOREIGN REFERENCES INSERT INTO VALUES UPDATE SET DELETE ALTER ADD COLUMN DROP SCHEMA IF EXISTS USE SHOW EXPLAIN DISTINCT CASE WHEN THEN ELSE END SEPARATOR UNION ALL GRANT REVOKE TO USER IDENTIFIED PRIVILEGES'.split(' ');
+const FN = 'COUNT SUM AVG MIN MAX LOWER UPPER CONCAT GROUP_CONCAT COALESCE'.split(' ');
+function hl(src){
+  const re = /(--[^\n]*|#[^\n]*)|('(?:[^']|'')*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)|([\s\S])/g;
+  let out='', m;
+  while ((m = re.exec(src))){
+    if (m[1]) out += '<span class="com">'+esc(m[1])+'</span>';
+    else if (m[2]) out += '<span class="str">'+esc(m[2])+'</span>';
+    else if (m[3]) out += '<span class="num">'+m[3]+'</span>';
+    else if (m[4]){ const u=m[4].toUpperCase(); out += KW.includes(u)?'<span class="kw">'+esc(m[4])+'</span>':FN.includes(u)?'<span class="fn">'+esc(m[4])+'</span>':esc(m[4]); }
+    else out += esc(m[5]);
+  }
+  return out;
+}
+const lit = v => v===null||v===undefined ? 'NULL' : typeof v==='number' ? String(v) : "'"+String(v).replace(/'/g,"''")+"'";
+function inline(sql, params){ let i=0; return params && params.length ? sql.replace(/\?/g, ()=> lit(params[i++])) : sql; }
+function grid(res, opts={}){
+  if (!res || !res.columns || !res.columns.length) return '<div class="tbl"><div class="empty">Statement ran. No rows returned.'+(res&&res.rowcount>=0?' Rows affected: '+res.rowcount+'.':'')+'</div></div>';
+  const pk = opts.pk||[];
+  let h = '<div class="tbl"><table><thead><tr>'+res.columns.map(c=>'<th'+(pk.includes(c)?' class="pk"':'')+'>'+esc(c)+'</th>').join('')+(opts.actions?'<th></th>':'')+'</tr></thead><tbody>';
+  if (!res.values.length) h += '<tr><td class="empty" colspan="'+(res.columns.length+1)+'">0 rows</td></tr>';
+  res.values.forEach((r,i)=>{
+    h += '<tr data-i="'+i+'"'+(opts.flash&&opts.flash(r)?' class="flash"':'')+'>'+r.map(v=> v===null?'<td class="null">NULL</td>':'<td>'+esc(v)+'</td>').join('');
+    if (opts.actions) h += '<td class="act"><button class="btn ghost sm" data-act="edit" type="button">Edit</button><button class="btn danger sm" data-act="del" type="button">Delete</button></td>';
+    h += '</tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+let toastT;
+function toast(msg, bad){ const t=$('#toast'); t.textContent=msg; t.className='toast on'+(bad?' bad':''); clearTimeout(toastT); toastT=setTimeout(()=>t.className='toast',3200); }
+function loadScript(src){ return new Promise((ok,bad)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>bad(new Error('Could not load '+src)); document.head.appendChild(s); }); }
+
+// ---------------------------------------------------------------- database layer
+// mysql:   the page is served by server/app.py, which runs SQL on the local MySQL server.
+// browser: no server found (e.g. the public Vercel site). A SQLite copy of the database runs
+//          in this browser tab (sql.js) and is saved in localStorage, so changes survive a reload.
+const KEY = 'gardendb-browser-v1';
+const DB = {
+  mode:null, info:{},
+  async init(){
+    const force = new URLSearchParams(location.search).get('mode');
+    if (force !== 'browser'){
+      try{
+        const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), 3000);
+        const r = await fetch('api/health', {signal:ctl.signal, cache:'no-store'}); clearTimeout(tm);
+        const ct = r.headers.get('content-type')||'';
+        if (ct.includes('json')){
+          const j = await r.json();
+          if (j.ok){ this.mode='mysql'; this.info=j; return; }
+          this.mysqlError = j.error;
+        }
+      }catch(e){ /* no server: use the browser database */ }
+    }
+    await this.initBrowser();
+  },
+  async initBrowser(){
+    await loadScript('assets/sql-wasm.js');
+    this.SQL = await initSqlJs({ locateFile: f => 'assets/'+f });
+    this.mode = 'browser';
+    const saved = localStorage.getItem(KEY);
+    if (saved){
+      try{ this.db = new this.SQL.Database(b64dec(saved)); this.db.exec('PRAGMA foreign_keys = ON;'); this.info={restored:true}; return; }catch(e){ localStorage.removeItem(KEY); }
+    }
+    await this.freshBrowser();
+  },
+  async freshBrowser(){
+    const r = await fetch('assets/sqlite-setup.sql'); if (!r.ok) throw new Error('Could not load database setup');
+    const txt = await r.text();
+    if (this.db) this.db.close();
+    this.db = new this.SQL.Database(); this.db.exec(txt); this.save(); this.info={restored:false};
+  },
+  save(){
+    if (this.mode!=='browser') return;
+    try{ localStorage.setItem(KEY, b64enc(this.db.export())); }catch(e){ console.warn('Could not save', e); }
+    this.db.exec('PRAGMA foreign_keys = ON;'); // export() reopens the connection, which resets PRAGMAs
+  },
+  async query(sql, params=[]){
+    if (this.mode==='mysql'){
+      const r = await fetch('api/query', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sql, params})});
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error);
+      return j;
+    }
+    if (params.length){
+      const st = this.db.prepare(sql);
+      try{
+        st.bind(params); const values=[]; while (st.step()) values.push(st.get());
+        const columns = st.getColumnNames();
+        return {columns, values, rowcount: columns.length ? values.length : this.db.getRowsModified()};
+      } finally { st.free(); }
+    }
+    const res = this.db.exec(sql); const last = res[res.length-1];
+    return last ? {columns:last.columns, values:last.values, rowcount:last.values.length} : {columns:[], values:[], rowcount:this.db.getRowsModified()};
+  },
+  async write(sql, params){ const r = await this.query(sql, params); this.save(); return r; },
+  async reset(){
+    if (this.mode==='mysql'){
+      const r = await fetch('api/reset', {method:'POST'}); const j = await r.json(); if (!j.ok) throw new Error(j.error); return;
+    }
+    await this.freshBrowser();
+  }
+};
+function b64enc(u8){ let s=''; for (let i=0;i<u8.length;i+=0x8000) s += String.fromCharCode.apply(null, u8.subarray(i,i+0x8000)); return btoa(s); }
+function b64dec(b){ const s=atob(b); const u=new Uint8Array(s.length); for (let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
+
+// ---------------------------------------------------------------- activity log
+const LOG = [];
+function logEntry(e){
+  LOG.unshift(Object.assign({time:new Date()}, e));
+  renderLog();
+}
+function renderLog(){
+  const el = $('#log');
+  if (!LOG.length){ el.innerHTML = '<div class="empty">Nothing yet. Add, edit or delete a row and the exact SQL appears here.</div>'; return; }
+  el.innerHTML = LOG.slice(0,30).map((e,i)=>{
+    const where = DB.mode==='mysql' ? 'Check it in MySQL Workbench:' : 'Check the table:';
+    return '<div class="entry"><div class="meta"><span>'+e.time.toLocaleTimeString()+'</span><span>'+esc(e.what)+'</span>'+
+      (e.error ? '<span class="err">✗ '+esc(e.error)+'</span>' : '<span class="ok">✓ '+(e.rowcount!=null?e.rowcount+' row(s) affected':'done')+'</span>')+'</div>'+
+      '<pre class="sql">'+hl(e.sql)+'</pre>'+
+      (e.verify && !e.error ? '<div class="verify">'+where+' <code>'+esc(e.verify)+'</code><button class="btn ghost sm" type="button" data-copy="'+i+'">Copy</button>'+
+        '<button class="btn ghost sm" type="button" data-run="'+i+'">Run here</button></div>' : '')+'</div>';
+  }).join('');
+}
+$('#log').addEventListener('click', e=>{
+  const c = e.target.closest('[data-copy]'), r = e.target.closest('[data-run]');
+  if (c){ navigator.clipboard.writeText(LOG[+c.dataset.copy].verify).then(()=>toast('Copied. Paste it into Workbench and run it.')); }
+  if (r){ openConsole(LOG[+r.dataset.run].verify); }
+});
+$('#clearLog').onclick = ()=>{ LOG.length=0; renderLog(); };
+
+// ---------------------------------------------------------------- sidebar
+let current = {kind:'table', t:'PLANT'}, counts = {};
+async function refreshCounts(){
+  try{
+    const r = await DB.query(TABLES.map(t=>"SELECT '"+t.t+"' AS t, COUNT(*) AS n FROM "+t.t).join(' UNION ALL '));
+    counts = Object.fromEntries(r.values.map(([t,n])=>[t,n]));
+  }catch(e){ counts = {}; }
+  renderSide();
+}
+function renderSide(){
+  let h = '<h4>Dashboard</h4>'+btn('views','Live views','')+btn('console','SQL console','');
+  let g = null;
+  TABLES.forEach(t=>{
+    if (t.group!==g){ g=t.group; h += '<h4>'+esc(g)+'</h4>'; }
+    h += '<button type="button" data-t="'+t.t+'" class="'+(current.kind==='table'&&current.t===t.t?'on':'')+'" title="'+t.t+'"><span>'+esc(t.label)+'</span><i>'+(counts[t.t]??'')+'</i></button>';
+  });
+  $('#side').innerHTML = h;
+  function btn(k, label){ return '<button type="button" data-k="'+k+'" class="'+(current.kind===k?'on':'')+'"><span>'+label+'</span></button>'; }
+}
+$('#side').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t) current = {kind:'table', t:b.dataset.t};
+  else current = {kind:b.dataset.k};
+  renderSide(); render();
+});
+
+// ---------------------------------------------------------------- table screen
+let lastRows = null, flashKey = null;
+const keyOf = (cfg, row, cols) => JSON.stringify(cfg.pk.map(p=>String(row[cols.indexOf(p)])));
+async function renderTable(){
+  const cfg = BY[current.t], cols = cfg.cols.map(c=>c.n);
+  const sql = 'SELECT '+cols.join(', ')+' FROM '+cfg.t+' ORDER BY '+cfg.pk.join(', ');
+  const v = $('#view');
+  v.innerHTML = '<h2>'+esc(cfg.label)+' <span class="status" style="font-family:var(--mono)">'+cfg.t+'</span></h2><p class="sub">'+esc(cfg.desc)+'</p>'+
+    '<div class="bar"><button class="btn" id="addBtn" type="button">+ Add row</button><span class="status">Primary key: '+cfg.pk.join(', ')+
+    (cfg.cols.some(c=>c.fk)?' · Foreign keys: '+cfg.cols.filter(c=>c.fk).map(c=>c.n+' → '+c.fk[0]+'.'+c.fk[1]).join(', '):'')+'</span></div>'+
+    '<div id="tbl"><div class="empty">Loading…</div></div><p class="status" style="margin-top:8px">Loaded with: <code>'+esc(sql)+'</code></p>';
+  $('#addBtn').onclick = ()=> openForm(cfg, null);
+  try{
+    const res = await DB.query(sql);
+    lastRows = res;
+    const fk = flashKey; flashKey = null;
+    $('#tbl').innerHTML = grid(res, {pk:cfg.pk, actions:true, flash: fk ? r => keyOf(cfg, r, res.columns)===fk : null});
+    $('#tbl').onclick = e=>{
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const row = res.values[+b.closest('tr').dataset.i];
+      if (b.dataset.act==='edit') openForm(cfg, row);
+      else delRow(cfg, row);
+    };
+  }catch(e){ $('#tbl').innerHTML = '<p class="note warn">Error: '+esc(e.message)+'</p>'; }
+}
+
+async function fkOptions(fk){
+  const [t, col] = fk, ref = BY[t], show = ref.show;
+  const r = await DB.query('SELECT '+[col].concat(show).join(', ')+' FROM '+t+' ORDER BY '+col);
+  return r.values.map(row=>({v:row[0], l: row[0] + (show.length ? ' — '+row.slice(1).filter(x=>x!==null).join(' ') : '')}));
+}
+
+let formCtx = null;
+async function openForm(cfg, row){
+  formCtx = {cfg, row};
+  $('#dtitle').textContent = (row?'Edit ':'Add ')+cfg.label.replace(/s$/,'').toLowerCase()+' ('+cfg.t+')';
+  $('#dsub').textContent = row ? 'Saving runs an UPDATE on the row with '+cfg.pk.map((p,i)=>p+' = '+row[cfg.cols.findIndex(c=>c.n===p)]).join(', ')+'.' : 'Saving runs an INSERT INTO '+cfg.t+'.';
+  $('#derr').textContent = '';
+  const f = $('#dfields'); f.innerHTML = '<div class="empty">Loading…</div>';
+  $('#dlg').showModal();
+  let next = null;
+  const pkCol = cfg.pk.length===1 ? cfg.cols.find(c=>c.n===cfg.pk[0]) : null;
+  if (!row && pkCol && pkCol.type==='int' && !pkCol.fk){  // suggest the next free id
+    try{ const r = await DB.query('SELECT COALESCE(MAX('+cfg.pk[0]+'),0)+1 FROM '+cfg.t); next = r.values[0][0]; }catch(e){}
+  }
+  let h = '';
+  for (let i=0;i<cfg.cols.length;i++){
+    const c = cfg.cols[i], val = row ? row[i] : (c.pk && next!=null && c.n===cfg.pk[0] ? next : null);
+    const lbl = '<b>'+esc(c.n)+(c.pk?' 🔑':'')+'</b>';
+    if (c.fk){
+      let opts = [];
+      try{ opts = await fkOptions(c.fk); }catch(e){}
+      h += '<label>'+lbl+'<select name="'+c.n+'"'+(c.pk?' required':'')+'><option value="">'+(c.pk?'— choose —':'NULL')+'</option>'+
+        opts.map(o=>'<option value="'+esc(o.v)+'"'+(val!=null&&String(val)===String(o.v)?' selected':'')+'>'+esc(o.l)+'</option>').join('')+
+        '</select><span>references '+c.fk[0]+'.'+c.fk[1]+'</span></label>';
+    } else {
+      const type = c.type==='int'||c.type==='dec' ? 'number' : c.type==='date' ? 'date' : 'text';
+      const step = c.type==='dec' ? ' step="0.01"' : c.type==='int' ? ' step="1"' : '';
+      const list = c.opts ? ' list="dl-'+c.n+'"' : '';
+      h += '<label>'+lbl+'<input name="'+c.n+'" type="'+type+'"'+step+list+(c.pk?' required':'')+' value="'+(val==null?'':esc(val))+'" autocomplete="off">'+
+        (c.opts?'<datalist id="dl-'+c.n+'">'+c.opts.map(o=>'<option value="'+esc(o)+'">').join('')+'</datalist>':'')+'<span>'+c.type+(c.pk?', required':'')+'</span></label>';
+    }
+  }
+  f.innerHTML = h;
+  const first = f.querySelector('input,select'); if (first) first.focus();
+}
+$('#dform').addEventListener('submit', async e=>{
+  if (e.submitter && e.submitter.value==='cancel') return;
+  e.preventDefault();
+  const {cfg, row} = formCtx, fd = new FormData($('#dform'));
+  const vals = [];
+  for (const c of cfg.cols){
+    let v = (fd.get(c.n) ?? '').toString().trim();
+    if (v===''){ if (c.pk){ $('#derr').textContent = c.n+' is part of the primary key and is required.'; return; } vals.push(null); continue; }
+    if (c.type==='int'){ if (!/^-?\d+$/.test(v)){ $('#derr').textContent = c.n+' must be a whole number.'; return; } v = parseInt(v,10); }
+    else if (c.type==='dec'){ if (isNaN(Number(v))){ $('#derr').textContent = c.n+' must be a number.'; return; } v = Number(v); }
+    vals.push(v);
+  }
+  const cols = cfg.cols.map(c=>c.n);
+  let sql, params;
+  if (row){
+    sql = 'UPDATE '+cfg.t+' SET '+cols.map(c=>c+' = ?').join(', ')+' WHERE '+cfg.pk.map(p=>p+' = ?').join(' AND ');
+    params = vals.concat(cfg.pk.map(p=>row[cols.indexOf(p)]));
+  } else {
+    sql = 'INSERT INTO '+cfg.t+' ('+cols.join(', ')+') VALUES ('+cols.map(()=>'?').join(', ')+')';
+    params = vals;
+  }
+  const newPk = cfg.pk.map(p=>vals[cols.indexOf(p)]);
+  const verify = 'SELECT * FROM '+cfg.t+' WHERE '+cfg.pk.map((p,i)=>p+' = '+lit(newPk[i])).join(' AND ')+';';
+  try{
+    const r = await DB.write(sql, params);
+    logEntry({what:(row?'UPDATE ':'INSERT ')+cfg.t, sql:inline(sql, params)+';', rowcount:r.rowcount, verify});
+    $('#dlg').close();
+    flashKey = JSON.stringify(newPk.map(String));
+    toast((row?'Updated ':'Added ')+'row in '+cfg.t);
+    await afterWrite();
+  }catch(err){
+    $('#derr').textContent = 'The database rejected this: '+err.message;
+    logEntry({what:(row?'UPDATE ':'INSERT ')+cfg.t, sql:inline(sql, params)+';', error:err.message});
+  }
+});
+async function delRow(cfg, row){
+  const cols = cfg.cols.map(c=>c.n), pkv = cfg.pk.map(p=>row[cols.indexOf(p)]);
+  const desc = cfg.pk.map((p,i)=>p+' = '+pkv[i]).join(', ');
+  if (!confirm('Delete the '+cfg.t+' row with '+desc+'?')) return;
+  const sql = 'DELETE FROM '+cfg.t+' WHERE '+cfg.pk.map(p=>p+' = ?').join(' AND ');
+  const verify = 'SELECT * FROM '+cfg.t+' WHERE '+cfg.pk.map((p,i)=>p+' = '+lit(pkv[i])).join(' AND ')+';  -- expect 0 rows';
+  try{
+    const r = await DB.write(sql, pkv);
+    logEntry({what:'DELETE '+cfg.t, sql:inline(sql, pkv)+';', rowcount:r.rowcount, verify});
+    toast('Deleted row from '+cfg.t);
+    await afterWrite();
+  }catch(err){
+    logEntry({what:'DELETE '+cfg.t, sql:inline(sql, pkv)+';', error:err.message});
+    toast(/foreign key/i.test(err.message) ? 'Blocked by a foreign key: other rows still reference this one.' : 'Error: '+err.message, true);
+  }
+}
+async function afterWrite(){ await refreshCounts(); await render(); }
+
+// ---------------------------------------------------------------- views screen
+async function renderViews(){
+  const v = $('#view');
+  v.innerHTML = '<h2>Live views</h2><p class="sub">The six views from the project, queried fresh from the database each time you open this page. Change data in the tables and come back to see the views update.</p><div id="vl"></div>';
+  const vl = $('#vl');
+  for (const [name, title, desc] of VIEWS){
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = '<h3>'+esc(title)+' <span class="status" style="font-family:var(--mono)">'+name+'</span></h3><p class="m">'+esc(desc)+'</p><div class="r"><div class="empty">Loading…</div></div>';
+    vl.appendChild(card);
+    try{ card.querySelector('.r').innerHTML = grid(await DB.query('SELECT * FROM '+name)); }
+    catch(e){ card.querySelector('.r').innerHTML = '<p class="note warn">'+esc(e.message)+'</p>'; }
+  }
+}
+
+// ---------------------------------------------------------------- console screen
+let consoleText = 'SELECT * FROM v_understaffed_plots;';
+function openConsole(sql){ consoleText = sql; current = {kind:'console'}; renderSide(); render(); setTimeout(()=>$('#runBtn').click(), 0); }
+function renderConsole(){
+  const v = $('#view');
+  v.innerHTML = '<h2>SQL console</h2><p class="sub">Run any SQL directly against the '+(DB.mode==='mysql'?'MySQL':'browser')+' database. Ctrl+Enter runs. Separate statements with semicolons.</p>'+
+    (DB.mode==='mysql'?'':'<p class="note">This is the in-browser SQLite copy, so use <code>||</code> instead of <code>CONCAT</code>, and MySQL-only statements (<code>SHOW</code>, <code>GRANT</code>, <code>EXPLAIN</code>) won\'t run here.</p>')+
+    '<div class="chips">'+TABLES.map(t=>'<button class="chip" type="button" data-q="SELECT * FROM '+t.t+';">'+t.t+'</button>').join('')+
+    VIEWS.map(x=>'<button class="chip" type="button" data-q="SELECT * FROM '+x[0]+';">'+x[0]+'</button>').join('')+'</div>'+
+    '<textarea id="csql" spellcheck="false" aria-label="SQL"></textarea>'+
+    '<div class="bar"><button class="btn" id="runBtn" type="button">Run</button><span class="status" id="cstatus"></span></div><div id="cout"></div>';
+  const ta = $('#csql'); ta.value = consoleText;
+  ta.oninput = ()=> consoleText = ta.value;
+  ta.onkeydown = e=>{ if ((e.ctrlKey||e.metaKey) && e.key==='Enter'){ e.preventDefault(); $('#runBtn').click(); } };
+  v.querySelector('.chips').onclick = e=>{ const b=e.target.closest('[data-q]'); if(!b) return; ta.value = consoleText = b.dataset.q; $('#runBtn').click(); };
+  $('#runBtn').onclick = async ()=>{
+    const sql = ta.value.trim(); if (!sql) return;
+    const st = $('#cstatus'); st.className='status'; st.textContent='Running…';
+    const isWrite = /^\s*(insert|update|delete|create|drop|alter|grant|revoke|replace|truncate)\b/im.test(sql.replace(/^\s*(--|#).*$/gm,''));
+    const t0 = performance.now();
+    try{
+      const r = isWrite ? await DB.write(sql) : await DB.query(sql);
+      const ms = (performance.now()-t0).toFixed(0);
+      $('#cout').innerHTML = grid(r);
+      st.textContent = (r.columns&&r.columns.length ? r.values.length+' row(s)' : 'OK')+' · '+ms+' ms';
+      if (isWrite){ logEntry({what:'Console', sql, rowcount:r.rowcount}); refreshCounts(); }
+    }catch(e){
+      st.className='status err'; st.textContent='Error: '+e.message; $('#cout').innerHTML='';
+      if (isWrite) logEntry({what:'Console', sql, error:e.message});
+    }
+  };
+}
+
+// ---------------------------------------------------------------- main
+async function render(){
+  if (current.kind==='table') return renderTable();
+  if (current.kind==='views') return renderViews();
+  if (current.kind==='console') return renderConsole();
+}
+function showMode(){
+  const m = $('#mode');
+  if (DB.mode==='mysql'){
+    m.className='mode mysql';
+    $('#modetext').innerHTML = 'Live MySQL '+esc(DB.info.version||'')+' · <b>'+esc(DB.info.database||'')+'</b> @ '+esc(DB.info.host||'localhost');
+    $('#banner').innerHTML = '';
+  } else {
+    m.className='mode browser';
+    $('#modetext').innerHTML = 'Browser database (SQLite) · saved in this browser';
+    $('#banner').innerHTML = (DB.mysqlError ? '<p class="note warn">The local server is running but could not reach MySQL: '+esc(DB.mysqlError)+'. Using the browser database instead.</p>' : '')+
+      '<p class="note">You are working on your own copy of the Garden database, running inside this browser. Changes are real SQL against that copy and are kept when you reload. <b>Reset database</b> restores the sample data.</p>';
+  }
+}
+$('#resetBtn').onclick = async ()=>{
+  const what = DB.mode==='mysql' ? 'This drops and recreates garden_management_system in MySQL from the project .sql file.' : 'This restores the browser copy to the original sample data.';
+  if (!confirm('Reset the database?\n\n'+what)) return;
+  try{ await DB.reset(); logEntry({what:'Reset', sql: DB.mode==='mysql' ? '-- ran Garden_Management_SQL_base.sql (DROP SCHEMA, CREATE SCHEMA, tables, data, indexes, views)' : '-- reloaded sqlite-setup.sql', rowcount:null}); toast('Database reset to the sample data'); await afterWrite(); }
+  catch(e){ toast('Reset failed: '+e.message, true); }
+};
+
+(async ()=>{
+  renderSide();
+  try{
+    await DB.init();
+    showMode();
+    await refreshCounts();
+    await render();
+  }catch(e){
+    $('#modetext').textContent = 'No database';
+    $('#view').innerHTML = '<p class="note warn">Could not start the database: '+esc(e.message)+'</p>';
+  }
+})();
+})();
+</script>
+</body>
+</html>

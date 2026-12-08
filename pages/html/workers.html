@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My schedule and details | Garden Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/garden-pages/css/base.css">
+  <link rel="stylesheet" href="/garden-pages/css/workers.css">
+</head>
+<body class="theme-workers">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="gm-nav">
+    <div class="gm-container gm-nav__inner">
+      <a class="gm-nav__brand" href="gardens.html">Garden Management</a>
+      <nav aria-label="Main">
+        <ul class="gm-nav__links">
+          <li><a href="/">Overview</a></li>
+          <li><a href="gardens.html">Gardens</a></li>
+          <li><a href="markets.html">Markets</a></li>
+          <li><a href="workers.html" aria-current="page">Workers</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="gm-container">
+      <header class="page-head">
+        <div>
+          <h1>My schedule and details</h1>
+          <p id="page-sub">Your weekly hours, assignments and personal information.</p>
+        </div>
+        <div class="page-actions">
+          <!-- Demo only. Hidden unless SHOW_WORKER_PICKER is true in js/workers.js. -->
+          <div class="field" id="picker" hidden>
+            <label for="worker-select">Viewing as</label>
+            <select id="worker-select"></select>
+          </div>
+          <button type="button" class="btn" id="print-btn">Print schedule</button>
+        </div>
+      </header>
+
+      <div id="worker-view" aria-live="polite">
+        <noscript><div class="state-message"><p>This page needs JavaScript to show your schedule.</p></div></noscript>
+      </div>
+    </div>
+  </main>
+
+  <script src="/garden-pages/js/data.js"></script>
+  <script src="/garden-pages/js/common.js"></script>
+  <script src="/garden-pages/js/workers.js"></script>
+</body>
+</html>

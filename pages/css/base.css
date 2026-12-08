@@ -1,0 +1,168 @@
+/*
+ * base.css
+ * Layout and navigation shared by all three pages.
+ * Colors and fonts come from CSS variables that each page theme sets on <body>.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body, system-ui, sans-serif);
+  color: var(--ink, #1c1c1c);
+  background: var(--page-bg, #fff);
+  line-height: 1.5;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1, h2, h3, p, dl, dd, ul, ol, figure, address {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+address {
+  font-style: normal;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus, #2563eb);
+  outline-offset: 2px;
+}
+
+.gm-container {
+  width: min(100% - 2rem, var(--container, 1120px));
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: #fff;
+  color: #000;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* ---------- Navigation ---------- */
+
+.gm-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--nav-bg);
+  color: var(--nav-fg);
+  border-bottom: 1px solid var(--nav-border);
+}
+
+.gm-nav__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-block: 0.7rem;
+}
+
+.gm-nav__brand {
+  font-family: var(--font-display, inherit);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+
+.gm-nav__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.gm-nav__links a {
+  display: block;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--nav-radius, 6px);
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.gm-nav__links a:hover {
+  background: var(--nav-hover-bg);
+}
+
+.gm-nav__links a[aria-current="page"] {
+  background: var(--nav-current-bg);
+  color: var(--nav-current-fg);
+}
+
+/* ---------- Messages ---------- */
+
+.state-message {
+  padding: 1.5rem;
+  border-radius: 12px;
+  background: var(--card, #fff);
+  color: var(--ink);
+  text-align: center;
+}
+
+.state-message p + p,
+.state-message p + button {
+  margin-top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

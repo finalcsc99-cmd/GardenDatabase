@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markets | Garden Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/garden-pages/css/base.css">
+  <link rel="stylesheet" href="/garden-pages/css/markets.css">
+</head>
+<body class="theme-markets">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="gm-nav">
+    <div class="gm-container gm-nav__inner">
+      <a class="gm-nav__brand" href="gardens.html">Garden Management</a>
+      <nav aria-label="Main">
+        <ul class="gm-nav__links">
+          <li><a href="/">Overview</a></li>
+          <li><a href="gardens.html">Gardens</a></li>
+          <li><a href="markets.html" aria-current="page">Markets</a></li>
+          <li><a href="workers.html">Workers</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="gm-container">
+      <header class="page-head">
+        <h1>Market stalls</h1>
+        <p>Find where our produce is sold and what each stall has in stock.</p>
+      </header>
+
+      <section class="toolbar" aria-label="Filter market stalls">
+        <div class="field">
+          <label for="stall-search">Search vendors or products</label>
+          <input id="stall-search" type="search" placeholder="Tomatoes, Harvest Hollow" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="stall-payment">Payment method</label>
+          <select id="stall-payment">
+            <option value="all">Any payment method</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="stall-city">City</label>
+          <select id="stall-city">
+            <option value="all">All cities</option>
+          </select>
+        </div>
+      </section>
+
+      <p class="result-count" id="result-count" aria-live="polite"></p>
+
+      <div class="stall-grid" id="stall-grid">
+        <noscript><div class="state-message"><p>This page needs JavaScript to show the market stalls.</p></div></noscript>
+      </div>
+
+      <section class="panel" id="harvest-panel" aria-labelledby="harvest-title" hidden>
+        <h2 id="harvest-title">Harvest and stock</h2>
+        <p class="panel__note">Units harvested, how many are at stalls, and how many are still unallocated.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col" class="num">Harvested</th>
+                <th scope="col" class="num">At stalls</th>
+                <th scope="col" class="num">Remaining</th>
+              </tr>
+            </thead>
+            <tbody id="harvest-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/garden-pages/js/data.js"></script>
+  <script src="/garden-pages/js/common.js"></script>
+  <script src="/garden-pages/js/markets.js"></script>
+</body>
+</html>

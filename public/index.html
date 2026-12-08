@@ -26,6 +26,7 @@ nav .brand{font-weight:700;color:var(--pink-300);white-space:nowrap;text-decorat
 nav .brand span{color:var(--text)}
 nav a.l{color:var(--muted);text-decoration:none;font-size:.93rem;white-space:nowrap}
 nav a.l:hover{color:var(--pink-300)}
+.page-links{align-items:center;gap:22px}
 
 /* Hero */
 header.hero{background:radial-gradient(1200px 400px at 80% -10%,rgba(255,111,168,.28),transparent 60%),linear-gradient(160deg,var(--navy-950),var(--navy-800));border-bottom:3px solid var(--pink-500)}
@@ -125,13 +126,25 @@ footer b{color:var(--pink-300)}
   <a class="l" href="#views">Views</a>
   <a class="l" href="#playground">Query Console</a>
   <a class="l" href="#downloads">Downloads</a>
+  <div class="page-links" id="garden-pages-nav" style="display:none">
+    <a class="l" href="/garden-pages/html/gardens.html">Gardens</a>
+    <a class="l" href="/garden-pages/html/markets.html">Markets</a>
+    <a class="l" href="/garden-pages/html/workers.html">Workers</a>
+  </div>
+  <a class="btn" href="app" style="padding:6px 14px;font-size:.88rem">Open the live app</a>
 </div></nav>
+<script>
+if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+  document.getElementById('garden-pages-nav').style.display = 'flex';
+}
+</script>
 
 <header class="hero" id="top"><div class="in">
   <span class="eyebrow">Database Design Project</span>
   <h1>Garden <em>Management</em> System</h1>
   <p class="lede">A relational database for running a community garden: plants and their growing conditions, garden plots and staffing, gardeners, watering schedules, harvests, and the market stalls that sell the produce.</p>
   <p class="team"><span>Team</span> Elizabeth Willard · Matthew Tibbitts · Zack Mongeau</p>
+  <p style="margin:22px 0 0"><a class="btn" href="app">Open the Garden Manager app &rarr;</a> <span style="color:var(--muted);font-size:.9rem;margin-left:8px">Add, edit and delete data in a live copy of the database.</span></p>
   <div class="stats">
     <div class="stat"><b>17</b><span>tables</span></div>
     <div class="stat"><b>16</b><span>search queries</span></div>
