@@ -66,7 +66,14 @@ If you change the .sql file, update `build/sqlite-setup.sql` to match, then rebu
 - [ ] Optional: add course number to the hero (`build/template.html`)
 - [ ] Optional: update the diagrams to match the final SQL (remove the horticulture tables, stall_id key)
 
+## GitHub
+- Code repo: https://github.com/finalcsc99-cmd/GardenDatabase (`main`). This folder is a git repo; push with the `github-garden` skill (token in `~/.config/opencode/secrets/github-garden.env`, entered on the Secrets page).
+- The live site is NOT deployed from GitHub. Deploy with `vercel deploy --prod`. Pushes to the repo trigger the separate Vercel project `garden_database`.
+
 ## Log
+- 2026-12-07: Deployed merged PR #1 to production (https://csc436-gardendatabase.vercel.app, `/app` in browser mode). Verified main page, Query Console and `/app`.
+- 2026-12-07: Merged PR #1 (Zack Mongeau + Matthew Tibbitts): Garden Manager app at `/app`, local Flask/MySQL server (`server/`), Gardens/Markets/Workers pages (`pages/`, local server only).
+- 2026-12-06 ~11:25 PM: Pushed site code to GitHub (commit fa51ef8). Side effect: the 4 originally uploaded files at the repo root were moved into `public/` (`public/files/`, `public/assets/`) with identical content, not left in place.
 - 2026-12-06 10:57 PM: Renamed "playground" to **Query Console** on the page. Logged in to the CLI, linked the project, deployed to csc436-gardendatabase.vercel.app, removed the broken domain and redirect, disabled Vercel Authentication. Verified public access and the console.
 - 2026-12-06 10:36 PM: Elizabeth claimed the deployment. `.tmp.now` link confirmed live (HTTP 200). `csc436.gardendatabase.vercel.app` doesn't resolve properly (TLS error).
 - 2026-12-06: `vercel login` device flow didn't work for the user, so deployed with `vercel deploy --temporary`. Live checks passed (all assets 200, playground OK).
