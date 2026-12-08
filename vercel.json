@@ -4,7 +4,11 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "cleanUrls": true,
+  "regions": ["hnd1"],
   "functions": {
-    "api/shared-db.js": { "maxDuration": 15 }
+    "api/shared-db.js": { "maxDuration": 15 },
+    "api/health.js": { "maxDuration": 10 },
+    "api/query.js": { "maxDuration": 15 },
+    "api/reset.js": { "maxDuration": 30, "includeFiles": "public/files/Garden_Management_SQL_base.sql" }
   }
 }

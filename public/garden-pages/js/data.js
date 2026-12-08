@@ -15,6 +15,7 @@
   /* Same-origin URL of the endpoint. Open the pages through the Flask server, e.g.
      http://localhost:5000/garden-pages/html/gardens.html, so this path resolves. */
   const API_URL = '/api/query';
+  const PASS_KEY = 'gardendb-passcode';
 
   /* The schema does not say which units these numbers use. Change them here. */
   const UNITS = {
@@ -73,28 +74,44 @@
     if ((await detectMode()) === 'browser') {
       return window.GardenBrowserDB.query(statement, params || null);
     }
-    let res;
-    try {
-      res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(params ? { sql: statement, params: params } : { sql: statement })
-      });
-    } catch (err) {
-      throw new Error('Cannot reach the Garden Manager server. Start it with "python server/app.py" and open this page from http://localhost:5000.');
-    }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      // Changes on the online database need the team passcode (asked once per tab, same as /app).
+      const pass = sessionStorage.getItem(PASS_KEY);
+      const headers = { 'Content-Type': 'application/json' };
+      if (pass) headers['x-passcode'] = pass;
+      let res;
+      try {
+        res = await fetch(API_URL, {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify(params ? { sql: statement, params: params } : { sql: statement })
+        });
+      } catch (err) {
+        throw new Error('Cannot reach the Garden Manager server. Start it with "python server/app.py" and open this page from http://localhost:5000.');
+      }
 
-    let data;
-    try {
-      data = await res.json();
-    } catch (err) {
-      throw new Error('The server sent an unexpected response (HTTP ' + res.status + '). Open this page from http://localhost:5000.');
-    }
+      let data;
+      try {
+        data = await res.json();
+      } catch (err) {
+        throw new Error('The server sent an unexpected response (HTTP ' + res.status + '). Open this page from http://localhost:5000.');
+      }
 
-    if (!res.ok || !data.ok) {
-      throw new Error(data.error || 'The database returned an error.');
+      if (res.status === 401 && data.needPasscode) {
+        if (pass) sessionStorage.removeItem(PASS_KEY);
+        if (pass && attempt) throw new Error('Wrong team passcode.');
+        const p = window.prompt((pass ? 'That passcode was not accepted. ' : '') + 'Team passcode (needed to change the MySQL database):');
+        if (!p) throw new Error('Cancelled: changing the database needs the team passcode.');
+        sessionStorage.setItem(PASS_KEY, p);
+        continue;
+      }
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'The database returned an error.');
+      }
+      return data;
     }
-    return data;
+    sessionStorage.removeItem(PASS_KEY);
+    throw new Error('Wrong team passcode.');
   }
 
   function toRows(result) {
