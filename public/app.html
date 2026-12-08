@@ -96,6 +96,9 @@ textarea{width:100%;min-height:150px;font-family:var(--mono);font-size:14px;resi
 .toast{position:fixed;right:18px;bottom:18px;background:var(--navy-700);border:1px solid var(--pink-500);padding:10px 16px;border-radius:10px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60;max-width:420px}
 .toast.on{opacity:1;transform:none}
 .toast.bad{border-color:var(--red)}
+.shared{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.shared #sharedtext b{color:var(--text)}
+.shared.dirty #sharedtext b{color:var(--pink-300)}
 /* green-theme:start */
 /* green-theme.css
  * Green "Gardens" look (foliage background, Fraunces headings, Mulish text)
@@ -165,6 +168,12 @@ header .pages a:hover{background:rgba(255,255,255,.1);color:var(--pink-300)}
 <header>
   <a class="brand" href="./">Garden<span>Manager</span></a>
   <div class="mode" id="mode"><span class="dot"></span><span id="modetext">Connecting…</span></div>
+  <div class="shared" id="shared" hidden>
+    <span id="sharedtext">Shared database…</span>
+    <button class="btn sm" id="saveShared" type="button">Save to shared database</button>
+    <button class="btn ghost sm" id="loadShared" type="button">Load shared version</button>
+    <button class="btn ghost sm" id="undoShared" type="button">Undo last save</button>
+  </div>
   <span class="sp"></span>
   <nav class="pages" aria-label="Pages"><a href="/garden-pages/html/gardens.html">Gardens</a><a href="/garden-pages/html/markets.html">Markets</a><a href="/garden-pages/html/workers.html">Workers</a></nav>
   <button class="btn ghost sm" id="resetBtn" type="button">Reset database</button>
@@ -292,6 +301,75 @@ function loadScript(src){ return new Promise((ok,bad)=>{ const s=document.create
 // browser: no server found (e.g. the public Vercel site). A SQLite copy of the database runs
 //          in this browser tab (sql.js) and is saved in localStorage, so changes survive a reload.
 const KEY = 'gardendb-browser-v1';
+// ---------------------------------------------------------------- shared database
+// Saves/loads the whole browser SQLite file to/from api/shared-db (Vercel Blob).
+// Anyone can load; saving needs the team passcode. Only used in browser mode.
+const SHARED = {
+  API: '/api/shared-db',
+  DIRTY: 'gardendb-shared-dirty',
+  available: false, savedAt: null, versions: 0,
+  isDirty(){ return localStorage.getItem(this.DIRTY) === '1'; },
+  markDirty(){ localStorage.setItem(this.DIRTY, '1'); this.show(); },
+  markClean(){ localStorage.removeItem(this.DIRTY); this.show(); },
+  passcode(){
+    let p = sessionStorage.getItem('gardendb-passcode');
+    if (!p){ p = prompt('Team passcode (needed to save to the shared database):'); if (!p) return null; }
+    return p;
+  },
+  async info(){
+    const r = await fetch(this.API+'?info=1', {cache:'no-store'});
+    const ct = r.headers.get('content-type')||'';
+    if (!ct.includes('json')) throw new Error('Shared database is not available here');
+    const j = await r.json(); if (!j.ok) throw new Error(j.error);
+    this.available = true; this.savedAt = j.exists ? j.savedAt : null; this.versions = j.versions||0;
+    return j;
+  },
+  async pull(quiet){
+    const j = await this.info();
+    if (!j.exists){ this.show(); return false; }
+    const r = await fetch(this.API, {cache:'no-store'});
+    if (!r.ok) throw new Error('Could not download the shared version');
+    DB.useBytes(new Uint8Array(await r.arrayBuffer()));
+    DB.info = {restored:true, shared:true};
+    this.markClean();
+    if (!quiet) toast('Loaded the shared version');
+    return true;
+  },
+  async post(qs, body){
+    const pass = this.passcode(); if (!pass) return null;
+    const r = await fetch(this.API+qs, {method:'POST', headers:{'x-passcode':pass, 'Content-Type':'application/vnd.sqlite3'}, body});
+    const j = await r.json().catch(()=>({ok:false, error:'Unexpected response ('+r.status+')'}));
+    if (r.status===401) sessionStorage.removeItem('gardendb-passcode'); else if (j.ok) sessionStorage.setItem('gardendb-passcode', pass);
+    if (!j.ok) throw new Error(j.error);
+    return j;
+  },
+  async save(){
+    const bytes = DB.db.export(); DB.db.exec('PRAGMA foreign_keys = ON;');
+    const j = await this.post('', bytes); if (!j) return;
+    this.savedAt = j.savedAt; this.versions++; this.markClean();
+    logEntry({what:'Saved to shared database', sql:'-- uploaded this browser copy ('+Math.round(j.size/1024)+' KB) as the shared version', rowcount:null});
+    toast('Saved. Everyone now gets this version.');
+  },
+  async undo(){
+    if (!confirm('Go back to the previous shared version?\n\nThe current shared version is replaced for everyone, and your browser copy reloads.')) return;
+    const j = await this.post('?undo=1'); if (!j) return;
+    await this.pull(true);
+    logEntry({what:'Undo last save', sql:'-- restored the previous shared version', rowcount:null});
+    toast('Restored the previous shared version'); await afterWrite();
+  },
+  show(){
+    const box = document.getElementById('shared'); if (!box) return;
+    if (DB.mode!=='browser' || !this.available){ box.hidden = true; return; }
+    box.hidden = false;
+    const dirty = this.isDirty();
+    box.className = 'shared'+(dirty?' dirty':'');
+    const when = this.savedAt ? new Date(this.savedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : null;
+    document.getElementById('sharedtext').innerHTML = dirty
+      ? '<b>Unsaved changes</b> · not shared yet'
+      : (when ? 'Shared version · saved <b>'+esc(when)+'</b>' : 'No shared version yet');
+    document.getElementById('undoShared').hidden = !this.versions;
+  }
+};
 const DB = {
   mode:null, info:{},
   async init(){
@@ -314,11 +392,21 @@ const DB = {
     await loadScript('assets/sql-wasm.js');
     this.SQL = await initSqlJs({ locateFile: f => 'assets/'+f });
     this.mode = 'browser';
+    // Unsaved local changes win; otherwise start from the latest shared version.
+    if (!SHARED.isDirty()){
+      try{ if (await SHARED.pull(true)) return; }catch(e){ console.warn('Shared database unavailable:', e.message); }
+    }
     const saved = localStorage.getItem(KEY);
     if (saved){
       try{ this.db = new this.SQL.Database(b64dec(saved)); this.db.exec('PRAGMA foreign_keys = ON;'); this.info={restored:true}; return; }catch(e){ localStorage.removeItem(KEY); }
     }
     await this.freshBrowser();
+  },
+  useBytes(u8){
+    const next = new this.SQL.Database(u8); next.exec('PRAGMA foreign_keys = ON;');
+    if (this.db) this.db.close();
+    this.db = next;
+    this.loadingShared = true; try{ this.save(); } finally { this.loadingShared = false; }
   },
   async freshBrowser(){
     const r = await fetch('assets/sqlite-setup.sql'); if (!r.ok) throw new Error('Could not load database setup');
@@ -330,6 +418,7 @@ const DB = {
     if (this.mode!=='browser') return;
     try{ localStorage.setItem(KEY, b64enc(this.db.export())); }catch(e){ console.warn('Could not save', e); }
     this.db.exec('PRAGMA foreign_keys = ON;'); // export() reopens the connection, which resets PRAGMAs
+    if (!this.loadingShared) SHARED.markDirty();
   },
   async query(sql, params=[]){
     if (this.mode==='mysql'){
@@ -593,9 +682,15 @@ function showMode(){
     m.className='mode browser';
     $('#modetext').innerHTML = 'Browser database (SQLite) · saved in this browser';
     $('#banner').innerHTML = (DB.mysqlError ? '<p class="note warn">The local server is running but could not reach MySQL: '+esc(DB.mysqlError)+'. Using the browser database instead.</p>' : '')+
-      '<p class="note">You are working on your own copy of the Garden database, running inside this browser. Changes are real SQL against that copy and are kept when you reload. <b>Reset database</b> restores the sample data.</p>';
+      '<p class="note">You are working on a copy of the Garden database inside this browser. Changes are real SQL against that copy. Press <b>Save to shared database</b> (team passcode) to share them with everyone; until then only you see them. <b>Reset database</b> restores the sample data in your copy.</p>';
   }
 }
+$('#saveShared').onclick = async ()=>{ try{ await SHARED.save(); }catch(e){ toast('Save failed: '+e.message, true); } };
+$('#loadShared').onclick = async ()=>{
+  if (SHARED.isDirty() && !confirm('Load the shared version?\n\nYour unsaved changes in this browser will be replaced.')) return;
+  try{ if (await SHARED.pull(false)) await afterWrite(); else toast('Nobody has saved a shared version yet'); }catch(e){ toast('Load failed: '+e.message, true); }
+};
+$('#undoShared').onclick = async ()=>{ try{ await SHARED.undo(); }catch(e){ toast('Undo failed: '+e.message, true); } };
 $('#resetBtn').onclick = async ()=>{
   const what = DB.mode==='mysql' ? 'This drops and recreates garden_management_system in MySQL from the project .sql file.' : 'This restores the browser copy to the original sample data.';
   if (!confirm('Reset the database?\n\n'+what)) return;
@@ -608,6 +703,8 @@ $('#resetBtn').onclick = async ()=>{
   try{
     await DB.init();
     showMode();
+    if (DB.mode==='browser' && !SHARED.available){ try{ await SHARED.info(); }catch(e){} }
+    SHARED.show();
     await refreshCounts();
     await render();
   }catch(e){
